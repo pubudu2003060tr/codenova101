@@ -37,5 +37,13 @@ services:
       timeout: 10s
       retries: 20
 
+  # Catches all outgoing email locally. Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: codenova-mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
 volumes:
   mongo-data:

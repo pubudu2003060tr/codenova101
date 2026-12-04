@@ -237,7 +237,8 @@ Built by code from validated data on each request. No graph database.
 | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` (optional) | Model endpoint |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_ATTEMPTS`, `LLM_CONCURRENCY`, `LLM_FAULT_MODE` | Reliability |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Queue |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | Email (optional) |
+| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Email; locally Mailpit catches it (SMTP 1025, inbox at http://localhost:8025) |
+| `APP_PUBLIC_URL` | Frontend address used in email links |
 | `CORS_ALLOWED_ORIGINS` | Frontend origin for CORS and WebSocket |
 | `SPRING_PROFILES_ACTIVE` | `dev` (default) or `prod` |
 

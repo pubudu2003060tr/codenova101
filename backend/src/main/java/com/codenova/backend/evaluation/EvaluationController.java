@@ -4,6 +4,7 @@ import com.codenova.backend.auth.AuthUser;
 import com.codenova.backend.cv.Cv;
 import com.codenova.backend.evaluation.EvaluationDtos.EvaluationResponse;
 import com.codenova.backend.evaluation.EvaluationDtos.UploadResult;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -28,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class EvaluationController {
 
 	private final EvaluationService evaluationService;
+	private final CandidateSearchService searchService;
 
 	@PostMapping(path = "/jobs/{jobId}/candidates", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.ACCEPTED)
@@ -39,6 +42,12 @@ public class EvaluationController {
 	@GetMapping("/jobs/{jobId}/evaluations")
 	public List<EvaluationResponse> list(@AuthenticationPrincipal AuthUser caller, @PathVariable String jobId) {
 		return evaluationService.listForJob(caller, jobId);
+	}
+
+	@PostMapping("/jobs/{jobId}/search")
+	public CandidateSearchService.SearchResponse search(@AuthenticationPrincipal AuthUser caller,
+			@PathVariable String jobId, @Valid @RequestBody CandidateSearchService.SearchRequest request) {
+		return searchService.search(caller, jobId, request.query());
 	}
 
 	@GetMapping("/evaluations/{id}")

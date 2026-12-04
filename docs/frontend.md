@@ -50,9 +50,9 @@ Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recru
 - **Shared:** `chip` (`app-chip`, `app-match-chip`, `app-task-status-chip`), `coverage-badge`, `progress-bar`, `file-upload`, `flag-list`, `empty-state`, `confirm-dialog`, `list-row`, `status-view`, `stat-card`, `tag-input` (a `string[]` form control), and the match views used by both roles: `requirement-card`, `match-column`, `score-cards`, `insight-list`, `cv-profile`.
 - **New analysis:** the "Published job" option uses the `jobId` query parameter (for example from a job page in phase 4); the job list does not exist yet, so the default is "Paste description".
 - **Recruiter sidebar:** the per-job items open `/recruiter/jobs?pick=<applications|candidates|comparison|graph>`; the jobs page reads `pick` to act as the job picker.
-- Every other route shows `PlaceholderPage` (public jobs, applications and settings: phase 4).
+- Every other route shows `PlaceholderPage`: the phase 4 and 5 pages (public jobs, applications, profile, candidate search) are not built in the frontend yet.
 - `/applicant/dev-tools` and `/recruiter/dev-tools` open the AI connection test with the failure simulator (dev profile only).
-- The Phase 2 backend (CVs, analyses, roadmaps) and the Phase 3 backend (company, jobs, candidates, comparison, graph) are ready; see the Applicant and Recruiter sections of `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages show the `PENDING` and `PROCESSING` states.
+- The Phase 2 backend (CVs, analyses, roadmaps), the Phase 3 backend (company, jobs, candidates, comparison, graph), the Phase 4 backend (public jobs and companies, applications, profile) and the Phase 5 backend (candidate search, interview questions, emails) are ready; see `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages show the `PENDING` and `PROCESSING` states.
 
 ## 3. Routes
 
@@ -119,11 +119,15 @@ Always show the label with the colour.
 
 ## 6. Key screens
 
-**Gap analysis result.** Header with job, CV and score badge. Three sections: What You Have (`MATCHED`), Partially Matched, What You Haven't Demonstrated (`NOT_DEMONSTRATED` and `UNVERIFIABLE`). Each row shows the requirement, a Required or Preferred tag, the evidence quote and the explanation. Below: strengths, areas to improve, recommendations, and a "Generate roadmap" form (4 weeks, 3 months, 6 months, custom; optional hours per week).
+**Gap analysis result.** Header with job, CV and score badge. Three sections: What You Have (`MATCHED`), Partially Matched, What You Haven't Demonstrated (`NOT_DEMONSTRATED` and `UNVERIFIABLE`). Each row shows the requirement, a Required or Preferred tag, the evidence quote and the explanation. Below: strengths, areas to improve, recommendations, "How to present your CV" (`cvSuggestions`), and a "Generate roadmap" form (4 weeks, 3 months, 6 months, custom; optional hours per week).
 
 **Roadmap.** Objectives, then a vertical timeline of milestones ("Weeks 1-3") with topics, exercises, outcomes and checkpoint. A separate "Portfolio projects" section with deliverables and the resume bullet. The disclaimer is always visible.
 
 **Candidate evaluation.** Multi-file upload. Files in `rejected` are listed with their reason. One card per candidate with its own `status-view`, so a failed CV shows Retry while the others continue. A completed card shows the name, coverage, match counts, flags and a link to details. Checkboxes select candidates for comparison.
+
+**Candidate details.** Profile, score, matches, strengths, points to verify (`pointsToVerify` plus `timelineFlags`) and a "Suggested interview questions" list (`interviewQuestions`).
+
+**Candidate search.** A search box on the candidate evaluation page ("who has cloud experience and led a team?"). Show each result's name, coverage and its `matchedOn` reasons; clicking a result opens the candidate details. Show "No candidates match" for an empty list, and a small "keyword search used" note when `keywordFallback` is `true`. Disable the button while the request runs (it can take 10-30 s).
 
 **Comparison.** Table with requirements as rows and candidates as columns; each cell is a `match-chip` with the evidence in a tooltip. Coverage and rank in the column header. The matrix shows at once; the AI explanation uses `status-view`. The advisory notice is always visible.
 

@@ -129,7 +129,7 @@ Timeline `type`: `EMPLOYMENT_GAP`, `OVERLAPPING_ROLES`, `INVALID_DATES`.
 | POST | `/auth/register` | `{ name, email, password, role }` with role `APPLICANT` or `RECRUITER`; password 8-72 characters | `201 { token, user }` |
 | POST | `/auth/login` | `{ email, password }` | `200 { token, user }` |
 | GET | `/me` | | `200 user` |
-| PUT | `/me` | `{ name, title, phone, links[] }` | `200 user` |
+| PUT | `/me` | `{ name, title, phone, links[] }`. `name` required (up to 100); up to 5 links, each starting with `http://` or `https://` | `200 user` |
 
 `user`: `{ id, name, email, role, title, phone, links }`.
 
@@ -148,10 +148,15 @@ Any logged-in user. Used to demonstrate AI failure handling.
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/public/jobs` | Query: `q`, `companyId`, `category`, `location`, `employmentType`, `page`, `size`. Published jobs, newest first |
-| GET | `/public/jobs/{id}` | Job details with `company` |
-| GET | `/public/companies` | Companies with `openJobs` count |
-| GET | `/public/companies/{id}` | Company with its published jobs |
+| GET | `/public/jobs` | Query: `q`, `companyId`, `category`, `location`, `employmentType`, `page`, `size` (at most 50). Open jobs, newest first, paginated |
+| GET | `/public/jobs/{id}` | Job details with `company` and `requirements`. `404` for drafts, closed jobs and passed deadlines |
+| GET | `/public/companies` | Array of companies with `openJobs`; companies with open jobs first |
+| GET | `/public/companies/{id}` | `{ company, jobs }`: the company with its open jobs (up to 50) |
+
+- An open job is `PUBLISHED` and its deadline (if any) has not passed. Only open jobs are public.
+- `q` is plain text (not a pattern), case-insensitive, matched against title, description, company name and skills. `category` is an exact match ignoring case; `location` matches part of the location. An unknown `employmentType` returns `400`.
+- In the job list, `requirements` is empty; the details endpoint has them. `applicationCount` and `candidateCount` are `null` on public endpoints.
+- Public company: `{ id, name, logoUrl, description, industry, website, location, contactEmail, openJobs }`.
 
 **Job**
 
@@ -179,7 +184,7 @@ Any logged-in user. Used to demonstrate AI failure handling.
 | GET | `/cvs` | Own CVs, newest first, paginated |
 | GET | `/cvs/{id}` | With `profile` when completed |
 | GET | `/cvs/{id}/file` | Original file |
-| DELETE | `/cvs/{id}` | Deletes the CV, its analyses and roadmaps. `204` |
+| DELETE | `/cvs/{id}` | Deletes the CV, its analyses and roadmaps. `204`. A CV sent with an application cannot be deleted: `409 CV_IN_USE` |
 | POST | `/cvs/{id}/retry` | `202` |
 
 **Cv:** `{ id, fileName, uploadedAt, status, error, textTruncated, profile, securityFlags, timelineFlags }`
@@ -218,7 +223,7 @@ Any logged-in user. Used to demonstrate AI failure handling.
   "strengths": [ "Solid Java and REST API experience" ],
   "improvements": [ "No container or deployment experience shown" ],
   "recommendations": [ "Deploy an existing project with Docker and describe it in the CV" ],
-  "cvSuggestions": [ ],
+  "cvSuggestions": [ "If you have deployed the inventory API yourself, say where and how it runs" ],
   "outdated": false
 }
 ```
@@ -267,10 +272,23 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/applications` | `{ jobId, cvId }`. Job must be published; CV must be completed. `201 Application`; `409 ALREADY_APPLIED` |
-| GET | `/applications` | Own applications |
+| POST | `/applications` | `{ jobId, cvId }`. `201 Application` |
+| GET | `/applications` | Own applications, newest first, paginated. Optional `?jobId=` to check whether the applicant already applied to a job |
 
-**Application:** `{ id, status, appliedAt, updatedAt, job: { id, title, companyName }, cv: { id, fileName } }`
+**Application:** `{ id, status, appliedAt, updatedAt, job: { id, title, companyName, status }, cv: { id, fileName } }`
+
+Apply errors:
+
+| Case | Response |
+|---|---|
+| Job is a draft or does not exist | `404 NOT_FOUND` |
+| Job is closed or its deadline has passed | `409 JOB_CLOSED` |
+| CV is not the caller's | `404 NOT_FOUND` |
+| CV is still being processed or failed | `409 NOT_READY` |
+| Already applied to this job (also on double clicks) | `409 ALREADY_APPLIED` with `details.applicationId` |
+
+- Applying creates the company's evaluation of the CV straight away. The CV is not copied, so a CV sent with an application cannot be deleted (`409 CV_IN_USE`).
+- When the recruiter changes the status, the applicant receives an `APPLICATION` event.
 
 `status`: `SUBMITTED`, `UNDER_REVIEW`, `SHORTLISTED`, `REJECTED`, `ACCEPTED`.
 
@@ -303,7 +321,7 @@ A company profile is required first (`409 INVALID_STATE`).
 
 **Job request:** `title` (required, up to 150), `description` (required, 50-20,000 characters), `responsibilities`, `requiredSkills` and `preferredSkills` (up to 30 each), `qualifications`, `experience`, `employmentType`, `location`, `category`, `deadline` (`YYYY-MM-DD`, today or later).
 
-**Job response:** the Job object from the Public section, plus `requirementsError`, `requirementsVersion`, `candidateCount` (evaluations for the job) and `applicationCount` (always `0` until phase 4).
+**Job response:** the Job object from the Public section, plus `requirementsError`, `requirementsVersion`, `candidateCount` (all evaluations for the job: applications and direct uploads) and `applicationCount`.
 
 - "The text" means title, description, responsibilities, skills, qualifications and experience. Saving the same text again changes nothing. A text change sets `requirementsStatus` to `PENDING`, empties `requirements` and increases `requirementsVersion`.
 - Two saves of the text at the same moment: the second gets `409 CONFLICT`; reload and try again.
@@ -337,22 +355,34 @@ A company profile is required first (`409 INVALID_STATE`).
   "matches": [ ],
   "strengths": [ "The candidate built REST APIs with Spring Boot for 40 stores." ],
   "pointsToVerify": [ "Docker experience is not demonstrated in the CV." ],
-  "interviewQuestions": [ ],
+  "interviewQuestions": [ "You list Docker in your skills; describe a service you containerised and how it was deployed." ],
   "securityFlags": [ ], "timelineFlags": [ ],
   "outdated": false, "createdAt": "...", "updatedAt": "..."
 }
 ```
 
-`source`: `APPLICATION`, `DIRECT_UPLOAD`. `interviewQuestions` stays empty until the optional phase 5 feature. Show `timelineFlags` and `pointsToVerify` together as "Points to verify".
+`source`: `APPLICATION`, `DIRECT_UPLOAD`. `interviewQuestions`: up to 5 questions for the interviewer, aimed at this candidate's partly matched and unverifiable requirements, written to be asked directly ("you"). Filled together with `strengths`; empty if that step failed. Show `timelineFlags` and `pointsToVerify` together as "Points to verify".
 
 ### Applications
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/recruiter/jobs/{id}/applications` | `[ { id, status, appliedAt, applicant: { name, email, title }, evaluationId, coverage } ]` |
-| PATCH | `/recruiter/applications/{id}/status` | `{ "status": "SHORTLISTED" }` |
+| GET | `/recruiter/jobs/{id}/applications` | Array, newest first |
+| PATCH | `/recruiter/applications/{id}/status` | `{ "status": "SHORTLISTED" }`. Returns the updated item |
 
-Phase 4; not built yet.
+```json
+{
+  "id": "...", "status": "SUBMITTED", "appliedAt": "...", "updatedAt": "...",
+  "applicant": { "id": "...", "name": "Nimal Fernando", "email": "...", "title": "Junior Backend Developer", "phone": "...", "links": [ ] },
+  "cv": { "id": "...", "fileName": "cv.pdf" },
+  "evaluationId": "...", "evaluationStatus": "COMPLETED", "coverage": 71
+}
+```
+
+- Status can move freely between `UNDER_REVIEW`, `SHORTLISTED`, `REJECTED` and `ACCEPTED`. Setting `SUBMITTED` again returns `400`; an unknown status returns `400`.
+- Each application's evaluation appears in `/recruiter/jobs/{id}/evaluations` with `source: "APPLICATION"`. Open it for the full result and `/recruiter/evaluations/{id}/cv` for the CV. It cannot be deleted.
+- A new application sends an `APPLICATION` event to the recruiter.
+- Emails (sent through the queue, `MAIL_ENABLED=true`): on apply, "Application received" to the applicant and "New application" to the recruiter; on a status change, "Application update" to the applicant. Setting the same status again sends nothing. A failed email is logged and stored as `FAILED` in the `emails` collection; it never changes the API response. Locally, open Mailpit at http://localhost:8025 to read them.
 
 ### Comparison
 
@@ -417,15 +447,26 @@ Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_D
 - Skill names are normalised (case, spacing, common aliases such as `springboot`), so one skill is one node.
 - `RELATED_TO` edges are not built (cut from scope). Filtering by skill or domain is done in the frontend.
 
-### Natural-language search (optional)
+### Natural-language search
 
-`POST /recruiter/jobs/{id}/search` with `{ "query": "who has cloud experience and led a team?" }`
+`POST /recruiter/jobs/{id}/search` with `{ "query": "who has cloud experience and led a team?" }` (3-300 characters). `200`:
 
 ```json
 {
-  "filters": { "skills": ["AWS", "Azure"], "domains": ["Cloud"], "keywords": ["led a team", "team lead"], "minExperienceYears": null },
-  "results": [ { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "matchedOn": ["Skill: AWS", "Experience: led a team of 4"] } ]
+  "query": "who has cloud experience and led a team?",
+  "filters": { "skills": ["AWS", "Azure"], "domains": ["Cloud"], "keywords": ["led a team"], "minExperienceYears": null },
+  "keywordFallback": false,
+  "results": [
+    { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "matchedOn": ["Skill: AWS", "Domain: Cloud", "Text: Led a team of four developers."] }
+  ]
 }
 ```
 
-If the model fails, `filters` is `null` and the query runs as a plain keyword search.
+- The model only turns the question into `filters`; code searches the job's `COMPLETED` evaluations (profile skills, demonstrated matches and CV text). The model never decides who matches.
+- `matchedOn` entries start with `Experience:`, `Skill:`, `Domain:` or `Text:` (a CV sentence that contains every word of a phrase). Show them as the reason for each result.
+- `minExperienceYears` is a hard filter. When skills or phrases are asked for, at least one must match; a domain alone matches only when the question asks for nothing more specific.
+- Results are sorted by number of reasons, then coverage. An empty `results` array is a normal answer ("no candidates match").
+- When the model fails, `keywordFallback` is `true`, `filters` is `null`, and the meaningful words of the question are searched as plain text. Search always answers.
+- A question with nothing to search for (for example only instructions to the model) returns no results.
+- Other recruiter's job: `404`. Query too short or too long: `400 VALIDATION_ERROR`.
+- One candidate can appear twice if the same person applied and was also uploaded directly; they are separate evaluations.

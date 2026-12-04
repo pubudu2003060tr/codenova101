@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * AI operation: turns the validated matches of one candidate into strengths and points a recruiter should verify.
+ * AI operation: turns the validated matches of one candidate into strengths, points a recruiter should verify and
+ * interview questions that target those points.
  * Works from structured results only; the CV text is not sent again.
  */
 @Component
@@ -32,13 +33,15 @@ public class EvaluationInsightsGenerator {
 			- strengths: what the CV demonstrates well for this job, with the evidence.
 			- pointsToVerify: what the recruiter should check in an interview or with references. Cover partial matches, \
 			unverifiable claims, required items the CV does not demonstrate, and the date issues.
-			Each item is one neutral, factual sentence about "the candidate"; never use gendered pronouns (he, she, his, \
-			her). At most 5 items per list. NOT_DEMONSTRATED \
-			means the CV does not show it, not that the candidate lacks it. Never mention or infer age, gender, ethnicity, \
+			- interviewQuestions: open questions the recruiter can ask to check those points, most important first. Each \
+			question names the specific skill or claim and asks for a concrete example. No questions about personal life.
+			Strengths and points to verify are neutral, factual sentences about "the candidate". Questions are addressed \
+			to the candidate as "you". Never use gendered pronouns (he, she, his, her). At most 5 items per list. \
+			NOT_DEMONSTRATED means the CV does not show it, not that the candidate lacks it. Never mention or infer age, gender, ethnicity, \
 			religion, marital status, health, nationality or appearance.""";
 
 	private static final Map<String, Object> SCHEMA = object("strengths", array(string()),
-			"pointsToVerify", array(string()));
+			"pointsToVerify", array(string()), "interviewQuestions", array(string()));
 
 	private final LlmClient llm;
 
@@ -55,16 +58,18 @@ public class EvaluationInsightsGenerator {
 		LlmRequest request = new LlmRequest("evaluation-insights", SYSTEM, user, SCHEMA,
 				EvaluationInsightsGenerator::validate);
 		Insights raw = llm.call(request, Insights.class);
-		return new Insights(Texts.cleanList(raw.strengths(), 5, 400), Texts.cleanList(raw.pointsToVerify(), 5, 400));
+		return new Insights(Texts.cleanList(raw.strengths(), 5, 400), Texts.cleanList(raw.pointsToVerify(), 5, 400),
+				Texts.cleanList(raw.interviewQuestions(), 5, 300));
 	}
 
 	private static List<String> validate(JsonNode json) {
 		JsonChecks checks = new JsonChecks();
 		checks.stringArray(json, "strengths", "strengths", 0, 10, 600);
 		checks.stringArray(json, "pointsToVerify", "pointsToVerify", 0, 10, 600);
+		checks.stringArray(json, "interviewQuestions", "interviewQuestions", 0, 10, 500);
 		return checks.problems();
 	}
 
-	public record Insights(List<String> strengths, List<String> pointsToVerify) {
+	public record Insights(List<String> strengths, List<String> pointsToVerify, List<String> interviewQuestions) {
 	}
 }

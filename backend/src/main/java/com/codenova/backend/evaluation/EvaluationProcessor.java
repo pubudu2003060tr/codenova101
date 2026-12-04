@@ -78,7 +78,8 @@ public class EvaluationProcessor implements TaskHandler {
 			}
 			Insights insights = insightsGenerator.generate(job.getTitle(), matches, cv.getTimelineFlags());
 			mongo.updateFirst(byId(evaluationId), new Update().set("strengths", insights.strengths())
-					.set("pointsToVerify", insights.pointsToVerify()).set("candidateName", name)
+					.set("pointsToVerify", insights.pointsToVerify())
+					.set("interviewQuestions", insights.interviewQuestions()).set("candidateName", name)
 					.set("status", TaskStatus.COMPLETED.name()).unset("error").set("updatedAt", Instant.now()),
 					Evaluation.class);
 			notify(evaluation, TaskStatus.COMPLETED, null);

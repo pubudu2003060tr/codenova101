@@ -1,6 +1,7 @@
 package com.codenova.backend.cv;
 
 import com.codenova.backend.analysis.Analysis;
+import com.codenova.backend.application.Application;
 import com.codenova.backend.auth.AuthUser;
 import com.codenova.backend.common.PageResponse;
 import com.codenova.backend.common.TaskStatus;
@@ -122,9 +123,15 @@ public class CvService {
 		return cv;
 	}
 
-	/** Deletes the CV with its analyses and their roadmaps. */
+	/**
+	 * Deletes the CV with its analyses and their roadmaps. A CV sent with an application is kept, because the company's
+	 * evaluation and CV download depend on it.
+	 */
 	public void delete(AuthUser caller, String id) {
 		Cv cv = findOwned(caller, id);
+		if (mongo.exists(Query.query(Criteria.where("cvId").is(cv.getId())), Application.class)) {
+			throw ApiException.conflict("CV_IN_USE", "This CV was sent with a job application, so it cannot be deleted.");
+		}
 		Query analyses = Query.query(Criteria.where("cvId").is(cv.getId()));
 		analyses.fields().include("_id");
 		List<String> analysisIds = mongo.find(analyses, Analysis.class).stream().map(Analysis::getId).toList();
