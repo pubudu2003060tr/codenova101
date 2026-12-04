@@ -79,7 +79,8 @@ import { SOURCE_LABELS, candidateName, pointsToVerify } from '../recruiter-label
 
         @if (e.interviewQuestions.length) {
           <section class="card">
-            <h3>Interview questions</h3>
+            <h3>Suggested interview questions</h3>
+            <p class="muted small">To check the points to verify. Adapt them to the conversation.</p>
             <ol>
               @for (q of e.interviewQuestions; track $index) { <li>{{ q }}</li> }
             </ol>
@@ -124,6 +125,7 @@ import { SOURCE_LABELS, candidateName, pointsToVerify } from '../recruiter-label
     .side-by-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     h3 { margin: 0; font-size: 16px; }
+    .small { margin: 4px 0 0; font-size: 12px; }
     ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
     .disclaimer { margin: 0; color: var(--muted); font-size: 12px; }
     @media (max-width: 1100px) {

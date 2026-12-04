@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, effect, inject, model } from '@angular/core';
-import { CvService } from '../../core/api/cv.service';
-import { liveList } from '../../core/live-resource';
-import { Cv } from '../../core/models';
-import { NotificationService } from '../../core/notification.service';
-import { CvSummary } from '../cvs/cv-summary';
-import { CvUploader } from '../cvs/cv-uploader';
+import { CvService } from '../core/api/cv.service';
+import { liveList } from '../core/live-resource';
+import { Cv } from '../core/models';
+import { NotificationService } from '../core/notification.service';
+import { CvSummary } from './cv-summary';
+import { CvUploader } from './cv-uploader';
 
 /**
  * Step 1 of a new analysis: upload a CV or pick one (Figma: "1. Your CV"). A CV that is still being read can be

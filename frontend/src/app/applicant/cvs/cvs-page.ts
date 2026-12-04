@@ -7,7 +7,7 @@ import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EmptyState } from '../../shared/empty-state';
 import { CvCard } from './cv-card';
-import { CvUploader } from './cv-uploader';
+import { CvUploader } from '../../shared/cv-uploader';
 
 /** My CVs: upload, follow processing, view the extracted profile, retry and delete. */
 @Component({

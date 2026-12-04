@@ -30,7 +30,10 @@ src/app/
   core/        auth service, interceptors, guards, realtime service, watch-resource, API models
   shared/      status view, score badge, match chip, file upload, empty state
   layouts/     public-layout, applicant-layout, recruiter-layout
-  public/      home, job-list, job-detail, company-detail, login, register
+  auth/        role-specific login and register, auth shell
+  jobs/        job list, job details, apply panel, company pieces (public and applicant)
+  account/     profile page (both roles)
+  public/      home and landing sections, jobs, companies, company, not found
   applicant/   overview, cvs, analysis, roadmaps, applications, profile
   recruiter/   overview, company, jobs, applications, evaluation, comparison, graph
 ```
@@ -39,7 +42,7 @@ All routes are in `app.routes.ts`.
 
 ## Current state
 
-Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recruitment Platform UI".
+Phases 1 to 5 are built and styled after the Figma file "codenova101 - Recruitment Platform UI".
 
 - **Styles:** design tokens in `src/styles/_tokens.scss`, element defaults in `_base.scss`, the shell (sidebar, top bar, auth card, status view, toasts) in `_shell.scss`. Feature components keep their own styles in the component (`styles`), using the tokens. Icons are Material Symbols Outlined: `<span class="icon">name</span>`.
 - **Components:** standalone, `OnPush`, signal inputs and outputs, inline templates. Pages compose small presentational components; data access stays in the page.
@@ -48,9 +51,12 @@ Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recru
 - **Recruiter (phase 3):** `recruiter/` holds the dashboard, company profile, jobs (list, new/edit, details with requirements and publish/close), candidates (upload 1-10 CVs, follow each evaluation, select 2-5 to compare), the evaluation page, the comparison matrix and the knowledge graph. Routes are in `recruiter/recruiter.routes.ts` and are lazy-loaded. `/recruiter/jobs/:id/candidates/:evaluationId` shows one evaluation; the comparison page takes `?c=<comparisonId>` and the graph `?ids=<evaluationIds>`.
 - **Knowledge graph:** Cytoscape is loaded on first use (`import('cytoscape')`), so it is a separate chunk. Layout is `cose`; colours are read from the design tokens. Filtering by skill or domain fades nodes outside the chosen node's neighbourhood.
 - **Shared:** `chip` (`app-chip`, `app-match-chip`, `app-task-status-chip`), `coverage-badge`, `progress-bar`, `file-upload`, `flag-list`, `empty-state`, `confirm-dialog`, `list-row`, `status-view`, `stat-card`, `tag-input` (a `string[]` form control), and the match views used by both roles: `requirement-card`, `match-column`, `score-cards`, `insight-list`, `cv-profile`.
-- **New analysis:** the "Published job" option uses the `jobId` query parameter (for example from a job page in phase 4); the job list does not exist yet, so the default is "Paste description".
+- **Auth:** separate pages per role in `auth/`: `/applicant/login`, `/applicant/register`, `/recruiter/login`, `/recruiter/register` (one `Login` and one `Register` component; the role comes from route data, the text from `auth-copy.ts`, the split layout from `auth-shell.ts`). `/login` and `/register?role=RECRUITER` redirect to the matching page. Guards send `/recruiter/...` to the recruiter login and everything else to the applicant login, with `returnUrl`; logout returns to the role's login page.
+- **Public site (phase 4):** `public/home.ts` is the landing page (hero with search, highlights, recent jobs or a "new roles are on their way" card when none are open, how it works, a recruiter section, companies, principles, call to action); its sections are in `public/landing/`. `/jobs`, `/jobs/:id`, `/companies` and `/companies/:id` use the shared `jobs/` components (`job-browser` with filters in the URL, `job-card`, `job-details`, `apply-panel`, `apply-dialog`, `company-logo`, `company-tile`, `job-picker`). The public layout has a footer and folds its nav into a menu on small screens. Unknown addresses show `public/not-found.ts`.
+- **Applications (phase 4):** applicants apply from a job page (pick a ready CV), see `/applicant/applications` with status chips, and find jobs at `/applicant/jobs`. Recruiters see `/recruiter/jobs/:id/applications` (Applications tab) with coverage, a status menu and a link to the evaluation. Both reload on `APPLICATION` events. `/applicant/profile` and `/recruiter/settings` share `account/profile-page.ts` (`PUT /me`).
+- **New analysis:** the "Published job" option (the default) lists open jobs with search (`app-job-picker`); `?jobId=` preselects one.
+- **Phase 5:** candidate search (`recruiter/candidates/candidate-search.ts`) sits above the candidate list once an evaluation is complete; the evaluation page lists "Suggested interview questions".
 - **Recruiter sidebar:** the per-job items open `/recruiter/jobs?pick=<applications|candidates|comparison|graph>`; the jobs page reads `pick` to act as the job picker.
-- Every other route shows `PlaceholderPage`: the phase 4 and 5 pages (public jobs, applications, profile, candidate search) are not built in the frontend yet.
 - `/applicant/dev-tools` and `/recruiter/dev-tools` open the AI connection test with the failure simulator (dev profile only).
 - The Phase 2 backend (CVs, analyses, roadmaps), the Phase 3 backend (company, jobs, candidates, comparison, graph), the Phase 4 backend (public jobs and companies, applications, profile) and the Phase 5 backend (candidate search, interview questions, emails) are ready; see `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages show the `PENDING` and `PROCESSING` states.
 
@@ -60,8 +66,10 @@ Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recru
 |---|---|---|
 | `/` | Home | Public |
 | `/jobs`, `/jobs/:id` | Job list, job details | Public |
-| `/companies/:id` | Company profile | Public |
-| `/login`, `/register` | Authentication | Public |
+| `/companies`, `/companies/:id` | Company list, company profile | Public |
+| `/applicant/login`, `/applicant/register` | Applicant log in and sign up | Public |
+| `/recruiter/login`, `/recruiter/register` | Recruiter log in and sign up | Public |
+| `/login`, `/register` | Redirect to the applicant pages (`?role=RECRUITER` to the recruiter pages) | Public |
 | `/applicant` | Overview | Applicant |
 | `/applicant/jobs` | Find Jobs (reuses the job list) | Applicant |
 | `/applicant/cvs` | My CVs | Applicant |
@@ -71,6 +79,7 @@ Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recru
 | `/applicant/profile` | Profile | Applicant |
 | `/recruiter` | Overview | Recruiter |
 | `/recruiter/company` | Company Profile | Recruiter |
+| `/recruiter/settings` | Profile | Recruiter |
 | `/recruiter/jobs`, `/recruiter/jobs/new`, `/recruiter/jobs/:id`, `/recruiter/jobs/:id/edit` | Job Vacancies | Recruiter |
 | `/recruiter/jobs/:id/applications` | Applications | Recruiter |
 | `/recruiter/jobs/:id/candidates`, `/recruiter/jobs/:id/candidates/:evaluationId` | Candidate Evaluation | Recruiter |
@@ -85,7 +94,7 @@ Recruiter pages for applications, evaluation, comparison and graph work on one s
 |---|---|
 | `AuthService` | Login, register, logout; keeps the token and user in `localStorage` and in a signal |
 | `authInterceptor` | Adds `Authorization: Bearer <token>` to `/api` requests |
-| `errorInterceptor` | On `401`, logs out and opens `/login`. Other errors show `message` from the error body in a snackbar. Field errors from `VALIDATION_ERROR.details` go to the form |
+| `errorInterceptor` | On `401`, logs out and opens the role's login page. Other errors show `message` from the error body in a snackbar. Field errors from `VALIDATION_ERROR.details` go to the form |
 | `authGuard`, `roleGuard` | Block unauthenticated users and the wrong role; redirect to the user's own dashboard |
 | `RealtimeService` | Connects to `/ws` after login with the token, subscribes to `/user/queue/updates`, exposes `events$`, reconnects automatically and disconnects on logout |
 | `watchResource(type, id, fetch)` | Fetches the resource, fetches again on each matching event, and completes on `COMPLETED` or `FAILED`. While the socket is down it refreshes every 10 s |

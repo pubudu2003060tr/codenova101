@@ -1,4 +1,4 @@
-import { Importance, MatchStatus, TaskStatus } from '../core/models';
+import { ApplicationStatus, EmploymentType, Importance, MatchStatus, TaskStatus } from '../core/models';
 
 /** Display labels for API enums. Colour is never shown without one of these labels. */
 export const MATCH_STATUS_LABELS: Record<MatchStatus, string> = {
@@ -27,3 +27,18 @@ export function weekRange(start: number | null, end: number | null): string {
   }
   return end == null || end === start ? `Week ${start}` : `Weeks ${start}–${end}`;
 }
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  SUBMITTED: 'Submitted',
+  UNDER_REVIEW: 'Under review',
+  SHORTLISTED: 'Shortlisted',
+  REJECTED: 'Not selected',
+  ACCEPTED: 'Accepted',
+};
+
+export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+  FULL_TIME: 'Full time',
+  PART_TIME: 'Part time',
+  CONTRACT: 'Contract',
+  INTERNSHIP: 'Internship',
+};

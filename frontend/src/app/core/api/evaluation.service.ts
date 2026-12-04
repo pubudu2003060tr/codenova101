@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../interceptors';
-import { CandidateUploadResult, Evaluation } from '../models';
+import { CandidateSearchResponse, CandidateUploadResult, Evaluation } from '../models';
 
 /** Candidate evaluations for a job. See docs/api.md, "Candidates and evaluations". */
 @Injectable({ providedIn: 'root' })
@@ -40,5 +40,12 @@ export class EvaluationService {
   /** The original CV. It needs the bearer token, so it is fetched as a blob. */
   file(id: string): Observable<Blob> {
     return this.http.get(`/api/recruiter/evaluations/${id}/cv`, { responseType: 'blob' });
+  }
+
+  /** Natural-language search over the job's completed evaluations. Errors are shown next to the search box. */
+  search(jobId: string, query: string): Observable<CandidateSearchResponse> {
+    return this.http.post<CandidateSearchResponse>(`/api/recruiter/jobs/${jobId}/search`, { query }, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 }

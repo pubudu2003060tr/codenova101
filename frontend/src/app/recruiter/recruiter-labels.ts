@@ -1,4 +1,4 @@
-import { EmploymentType, Evaluation, JobStatus } from '../core/models';
+import { Evaluation, JobStatus } from '../core/models';
 import { ChipVariant } from '../shared/chip';
 
 export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
@@ -13,12 +13,7 @@ export const JOB_STATUS_VARIANTS: Record<JobStatus, ChipVariant> = {
   CLOSED: 'outline',
 };
 
-export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
-  FULL_TIME: 'Full time',
-  PART_TIME: 'Part time',
-  CONTRACT: 'Contract',
-  INTERNSHIP: 'Internship',
-};
+export { EMPLOYMENT_TYPE_LABELS } from '../shared/labels';
 
 export const SOURCE_LABELS: Record<Evaluation['source'], string> = {
   APPLICATION: 'Application',

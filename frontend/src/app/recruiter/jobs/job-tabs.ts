@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** Links between the pages of one job: details, candidates, comparison and the knowledge graph. */
+/** Links between the pages of one job: details, applications, candidates, comparison and the knowledge graph. */
 @Component({
   selector: 'app-job-tabs',
   imports: [RouterLink, RouterLinkActive],
@@ -9,6 +9,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   template: `
     <nav aria-label="Job pages">
       <a [routerLink]="['/recruiter/jobs', jobId()]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Details</a>
+      <a [routerLink]="['/recruiter/jobs', jobId(), 'applications']" routerLinkActive="active">Applications</a>
       <a [routerLink]="['/recruiter/jobs', jobId(), 'candidates']" routerLinkActive="active">Candidates</a>
       <a [routerLink]="['/recruiter/jobs', jobId(), 'comparison']" routerLinkActive="active">Comparison</a>
       <a [routerLink]="['/recruiter/jobs', jobId(), 'graph']" routerLinkActive="active">Knowledge graph</a>
