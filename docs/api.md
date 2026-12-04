@@ -276,12 +276,16 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 
 ## Recruiter (role RECRUITER)
 
+Every recruiter endpoint checks ownership: another recruiter's company, job, evaluation or comparison returns `404`. An applicant calling `/recruiter/**` gets `403`.
+
 ### Company
 
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/recruiter/company` | `404` until created |
-| PUT | `/recruiter/company` | Creates or updates. `{ name, logoUrl, description, industry, website, location, contactEmail }` |
+| PUT | `/recruiter/company` | Creates or updates. `{ name, logoUrl, description, industry, website, location, contactEmail }`. `name` is required; `logoUrl` and `website` must start with `http://` or `https://` |
+
+**Company:** `{ id, name, logoUrl, description, industry, website, location, contactEmail, createdAt, updatedAt }`
 
 ### Jobs
 
@@ -290,25 +294,36 @@ A company profile is required first (`409 INVALID_STATE`).
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/recruiter/jobs` | Job fields. Created as `DRAFT`; requirement extraction starts. `201 Job` |
-| GET | `/recruiter/jobs` | Own company's jobs with `applicationCount` and `candidateCount` |
+| GET | `/recruiter/jobs` | Own company's jobs, newest first, as an array (not paginated). `requirements` is empty in the list; open a job to see them |
 | GET | `/recruiter/jobs/{id}` | |
-| PUT | `/recruiter/jobs/{id}` | A change to the text re-extracts requirements and marks evaluations `outdated` |
-| POST | `/recruiter/jobs/{id}/publish` | |
-| POST | `/recruiter/jobs/{id}/close` | |
-| POST | `/recruiter/jobs/{id}/requirements/retry` | `202` |
+| PUT | `/recruiter/jobs/{id}` | Same fields as create. A change to the text re-extracts requirements and marks evaluations `outdated` |
+| POST | `/recruiter/jobs/{id}/publish` | From `DRAFT` or `CLOSED`. `409 INVALID_STATE` otherwise, or when the deadline has passed |
+| POST | `/recruiter/jobs/{id}/close` | From `PUBLISHED` only, else `409 INVALID_STATE` |
+| POST | `/recruiter/jobs/{id}/requirements/retry` | Only when `requirementsStatus` is `FAILED`. `202` |
 
-A draft job that is never published works as a custom job description for direct CV evaluation.
+**Job request:** `title` (required, up to 150), `description` (required, 50-20,000 characters), `responsibilities`, `requiredSkills` and `preferredSkills` (up to 30 each), `qualifications`, `experience`, `employmentType`, `location`, `category`, `deadline` (`YYYY-MM-DD`, today or later).
+
+**Job response:** the Job object from the Public section, plus `requirementsError`, `requirementsVersion`, `candidateCount` (evaluations for the job) and `applicationCount` (always `0` until phase 4).
+
+- "The text" means title, description, responsibilities, skills, qualifications and experience. Saving the same text again changes nothing. A text change sets `requirementsStatus` to `PENDING`, empties `requirements` and increases `requirementsVersion`.
+- Two saves of the text at the same moment: the second gets `409 CONFLICT`; reload and try again.
+- A draft job that is never published works as a job description for direct CV evaluation. A closed job can still be evaluated.
 
 ### Candidates and evaluations
 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/recruiter/jobs/{id}/candidates` | `multipart/form-data`, field `files` (1-10 files). `202 { "accepted": [Evaluation], "rejected": [ { "fileName", "code", "message" } ] }` |
-| GET | `/recruiter/jobs/{id}/evaluations` | All candidates for the job: applications and direct uploads |
+| GET | `/recruiter/jobs/{id}/evaluations` | All candidates for the job as an array: completed ones by coverage (highest first), then the rest, newest first |
 | GET | `/recruiter/evaluations/{id}` | |
 | GET | `/recruiter/evaluations/{id}/cv` | Original CV file |
-| POST | `/recruiter/evaluations/{id}/retry` | `202` |
-| DELETE | `/recruiter/evaluations/{id}` | Direct uploads only. `204` |
+| POST | `/recruiter/evaluations/{id}/retry` | Runs a `FAILED` evaluation again, or an `outdated` one against the new requirements. `202`; otherwise `409 INVALID_STATE` |
+| DELETE | `/recruiter/evaluations/{id}` | Direct uploads only (`409 INVALID_STATE` for applications). Also deletes the uploaded CV. `204` |
+
+- Each file is checked on its own. `rejected[].code`: `UNSUPPORTED_FILE_TYPE`, `EMPTY_DOCUMENT`, `CV_TEXT_NOT_EXTRACTABLE`, `FILE_TOO_LARGE`, `DUPLICATE_CV` (the same file already uploaded for this job, including twice in one upload).
+- More than 10 files: `400 VALIDATION_ERROR`. A file over 6 MB fails the whole request with `400 FILE_TOO_LARGE` (the server rejects it before reading the files).
+- Each candidate is its own task: one failed CV does not affect the others, and each can be retried.
+- `candidateName` is the file name until the profile is extracted, then the name from the CV.
 
 **Evaluation**
 
@@ -316,19 +331,19 @@ A draft job that is never published works as a custom job description for direct
 {
   "id": "...", "jobId": "...", "status": "COMPLETED", "error": null,
   "source": "DIRECT_UPLOAD", "applicationId": null,
-  "candidateName": "Alex Perera", "fileName": "alex-cv.pdf",
+  "candidateName": "Alex Perera", "fileName": "alex-cv.pdf", "textTruncated": false,
   "profile": { },
   "score": { },
   "matches": [ ],
-  "strengths": [ ],
-  "pointsToVerify": [ "Spring Boot depth: only one project mentions it" ],
+  "strengths": [ "The candidate built REST APIs with Spring Boot for 40 stores." ],
+  "pointsToVerify": [ "Docker experience is not demonstrated in the CV." ],
   "interviewQuestions": [ ],
   "securityFlags": [ ], "timelineFlags": [ ],
-  "outdated": false
+  "outdated": false, "createdAt": "...", "updatedAt": "..."
 }
 ```
 
-`source`: `APPLICATION`, `DIRECT_UPLOAD`.
+`source`: `APPLICATION`, `DIRECT_UPLOAD`. `interviewQuestions` stays empty until the optional phase 5 feature. Show `timelineFlags` and `pointsToVerify` together as "Points to verify".
 
 ### Applications
 
@@ -337,54 +352,70 @@ A draft job that is never published works as a custom job description for direct
 | GET | `/recruiter/jobs/{id}/applications` | `[ { id, status, appliedAt, applicant: { name, email, title }, evaluationId, coverage } ]` |
 | PATCH | `/recruiter/applications/{id}/status` | `{ "status": "SHORTLISTED" }` |
 
+Phase 4; not built yet.
+
 ### Comparison
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/recruiter/jobs/{id}/comparisons` | `{ "evaluationIds": ["...", "..."] }` (2-5 completed evaluations). `202 Comparison` |
+| POST | `/recruiter/jobs/{id}/comparisons` | `{ "evaluationIds": ["...", "..."] }` (2-5 different candidates). `202 Comparison` |
+| GET | `/recruiter/jobs/{id}/comparisons` | The job's comparisons, newest first, as an array |
 | GET | `/recruiter/comparisons/{id}` | |
-| POST | `/recruiter/comparisons/{id}/retry` | `202` |
+| POST | `/recruiter/comparisons/{id}/retry` | Only when `FAILED`. `202` |
 
-The matrix and ranking are built by code and are present at once. `status` covers only the AI explanation.
+- Fewer than 2 different ids: `400 VALIDATION_ERROR`. Any candidate that is not a completed, up-to-date evaluation of this job: `409 NOT_READY`.
+- The matrix, ranking and recommended candidate are built by code and are present at once. `status` covers only the AI explanation; when it fails, the matrix stays.
+- Ranking: coverage, then required items matched, then required items partly matched. Equal results share a rank, and `recommendation.tied` is `true`.
+- A comparison is a snapshot. When the job text changes later, it reports `outdated: true`.
 
 ```json
 {
-  "id": "...", "jobId": "...", "status": "COMPLETED",
+  "id": "...", "jobId": "...", "status": "COMPLETED", "error": null,
   "requirements": [ ],
-  "candidates": [ { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "rank": 1 } ],
+  "candidates": [ { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "rank": 1, "requiredMatched": 5, "requiredPartial": 1, "requiredTotal": 7 } ],
   "matrix": [
-    { "requirementId": "R1", "cells": [ { "evaluationId": "...", "status": "MATCHED", "evidence": "..." } ] }
+    { "requirementId": "R1", "name": "Spring Boot", "importance": "REQUIRED", "cells": [ { "evaluationId": "...", "status": "MATCHED", "evidence": "..." } ] }
   ],
-  "recommendation": { "evaluationId": "...", "name": "Alex Perera", "reasoning": "Covers all required backend skills with evidence..." },
+  "recommendation": { "evaluationId": "...", "name": "Alex Perera", "tied": false, "reasoning": "Covers all required backend skills with evidence..." },
   "summary": "...", "similarities": [ ], "differences": [ ], "tradeOffs": [ ], "pointsToVerify": [ ],
-  "notice": "Advisory only. Coverage reflects CV evidence, not ability. The hiring decision stays with the recruiter."
+  "notice": "Advisory only. Coverage reflects CV evidence, not ability. The hiring decision stays with the recruiter.",
+  "outdated": false, "createdAt": "..."
 }
 ```
 
+`matrix` rows follow the job's requirement order; `cells` follow the `candidates` order. `recommendation.reasoning` is `null` until the explanation is completed.
+
 ### Knowledge graph
 
-`GET /recruiter/jobs/{id}/graph?evaluationIds=a,b` (all completed evaluations when omitted).
+`GET /recruiter/jobs/{id}/graph?evaluationIds=a,b` (all completed, up-to-date evaluations when omitted). Built by code on each request; no model call.
 
 ```json
 {
+  "jobId": "...",
   "nodes": [
     { "id": "job:J1", "type": "JOB", "label": "Backend Engineer" },
-    { "id": "cand:E1", "type": "CANDIDATE", "label": "Alex Perera", "coverage": 67 },
-    { "id": "skill:spring boot", "type": "SKILL", "label": "Spring Boot", "coverage": "COVERED", "demonstratedBy": 2 },
+    { "id": "cand:E1", "type": "CANDIDATE", "label": "Alex Perera", "score": 67 },
+    { "id": "skill:spring boot", "type": "SKILL", "label": "Spring Boot", "coverage": "COVERED", "demonstratedBy": 2, "importance": "REQUIRED", "requirementId": "R3" },
+    { "id": "skill:git", "type": "SKILL", "label": "Git", "coverage": "EXTRA", "demonstratedBy": 1 },
     { "id": "domain:backend development", "type": "DOMAIN", "label": "Backend Development" },
-    { "id": "qual:bsc software engineering", "type": "QUALIFICATION", "label": "BSc Software Engineering" }
+    { "id": "qual:bsc in software engineering", "type": "QUALIFICATION", "label": "BSc in Software Engineering", "coverage": "COVERED", "demonstratedBy": 1, "importance": "REQUIRED", "requirementId": "R7" }
   ],
   "edges": [
     { "id": "e1", "source": "job:J1", "target": "skill:spring boot", "type": "REQUIRES_SKILL" },
-    { "id": "e2", "source": "cand:E1", "target": "skill:spring boot", "type": "HAS_DEMONSTRATED_SKILL", "evidence": "..." },
+    { "id": "e2", "source": "cand:E1", "target": "skill:spring boot", "type": "HAS_DEMONSTRATED_SKILL", "evidence": "...", "strength": "MATCHED" },
     { "id": "e3", "source": "skill:spring boot", "target": "domain:backend development", "type": "BELONGS_TO_DOMAIN" }
   ]
 }
 ```
 
-Node `type`: `JOB`, `CANDIDATE`, `SKILL`, `DOMAIN`, `QUALIFICATION`. Skill `coverage`: `COVERED` (required and demonstrated), `MISSING` (required, nobody demonstrates it), `EXTRA` (demonstrated, not required).
+Node `type`: `JOB`, `CANDIDATE`, `SKILL`, `DOMAIN`, `QUALIFICATION`. Fields that do not apply to a node are left out. Skill and qualification `coverage`: `COVERED` (the job wants it and at least one candidate shows it), `MISSING` (the job wants it, nobody shows it), `EXTRA` (shown, not wanted). `importance` and `requirementId` are set on nodes that come from a job requirement.
 
-Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `HAS_DEMONSTRATED_SKILL`, `BELONGS_TO_DOMAIN`, `RELATED_TO`, `HAS_QUALIFICATION`, `REQUIRES_QUALIFICATION`.
+Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_DEMONSTRATED_SKILL`, `HAS_QUALIFICATION`, `BELONGS_TO_DOMAIN`. `strength` (`MATCHED` or `PARTIALLY_MATCHED`) is set on candidate edges to job requirements.
+
+- Experience requirements (such as "2+ years") are not nodes; they are in the evaluation's matches.
+- Other verified CV skills appear as `EXTRA` (at most 12 per candidate), unless they are already part of a demonstrated requirement (for example MySQL inside "SQL databases (MySQL or PostgreSQL)").
+- Skill names are normalised (case, spacing, common aliases such as `springboot`), so one skill is one node.
+- `RELATED_TO` edges are not built (cut from scope). Filtering by skill or domain is done in the frontend.
 
 ### Natural-language search (optional)
 

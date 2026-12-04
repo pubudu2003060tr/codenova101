@@ -210,7 +210,7 @@ Built by code from validated data on each request. No graph database.
 2. Skill and qualification nodes from the job's requirements, with `REQUIRES_*` or `PREFERS_SKILL` edges.
 3. Candidate nodes from evaluations, with `HAS_DEMONSTRATED_SKILL` and `HAS_QUALIFICATION` edges for matched requirements and other profile skills.
 4. Domain nodes and `BELONGS_TO_DOMAIN` edges from the domains the model assigned.
-5. `RELATED_TO` edges from one model call per job, kept only between skills that exist in the graph.
+5. `RELATED_TO` edges from one model call per job, kept only between skills that exist in the graph. *(Not built: cut from scope in phase 3.)*
 6. Skill names are normalised (lower case, trimmed, common aliases) so one skill is one node.
 7. Each skill gets a coverage state: `COVERED`, `MISSING` or `EXTRA`.
 

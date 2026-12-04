@@ -106,17 +106,24 @@ public class JobRequirementsService implements TaskHandler {
 			}
 		}
 		catch (LlmException e) {
-			fail(job, e.toTaskError());
+			fail(job, version, e.toTaskError());
 		}
 		catch (RuntimeException e) {
 			log.error("Requirement extraction failed unexpectedly for job {}: {}", jobId, e.toString());
-			fail(job, new TaskError("INTERNAL_ERROR", "Something went wrong while reading the job description. Please retry."));
+			fail(job, version, new TaskError("INTERNAL_ERROR", "Something went wrong while reading the job description. Please retry."));
 		}
 	}
 
-	private void fail(Job job, TaskError error) {
-		states.fail(FIELD, job.getId(), error);
-		notify(job, TaskStatus.FAILED, error);
+	/** Recorded only if the job text did not change meanwhile; a newer extraction is then already queued. */
+	private void fail(Job job, int version, TaskError error) {
+		long saved = mongo.updateFirst(
+				Query.query(Criteria.where("_id").is(job.getId()).and("requirementsVersion").is(version)),
+				new Update().set("requirementsStatus", TaskStatus.FAILED.name()).set("requirementsError", error)
+						.set("updatedAt", Instant.now()),
+				Job.class).getModifiedCount();
+		if (saved == 1) {
+			notify(job, TaskStatus.FAILED, error);
+		}
 	}
 
 	private void notify(Job job, TaskStatus status, TaskError error) {
