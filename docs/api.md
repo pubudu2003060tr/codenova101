@@ -253,7 +253,8 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
       "prerequisites": ["Basic Linux commands"],
       "exercises": ["Containerise an existing API"],
       "outcomes": ["Can write a Dockerfile for a Java service"],
-      "checkpoint": "Run the API and its database with one compose command"
+      "checkpoint": "Run the API and its database with one compose command",
+      "estimatedHours": 22
     }
   ],
   "projects": [

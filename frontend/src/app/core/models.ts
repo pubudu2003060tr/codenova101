@@ -218,6 +218,8 @@ export interface RoadmapMilestone {
   exercises: string[];
   outcomes: string[];
   checkpoint: string | null;
+  /** Study hours the milestone needs; checked by the backend to fit the hours per week. Missing on older roadmaps. */
+  estimatedHours?: number | null;
 }
 
 export interface RoadmapProject {

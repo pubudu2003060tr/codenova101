@@ -13,7 +13,12 @@ import { ProgressBar } from '../../shared/progress-bar';
     @let m = milestone();
     <div class="head">
       <h3>{{ m.title }}</h3>
-      <app-chip>{{ weeks() }}</app-chip>
+      <div class="chips">
+        @if (m.estimatedHours) {
+          <app-chip>About {{ m.estimatedHours }} h</app-chip>
+        }
+        <app-chip>{{ weeks() }}</app-chip>
+      </div>
     </div>
     <app-progress-bar [offset]="track().offset" [value]="track().width" />
     @if (m.topics.length) {
@@ -51,6 +56,7 @@ import { ProgressBar } from '../../shared/progress-bar';
   styles: `
     :host { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--radius-card); background: var(--white); }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     h3 { margin: 0; font-size: 18px; }
     .topics { margin: 0; color: var(--muted); font-size: 14px; }
     .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
