@@ -129,7 +129,12 @@ export interface Company {
   location: string | null;
   contactEmail: string | null;
   openJobs?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+/** Body of PUT /recruiter/company. */
+export type CompanyRequest = Omit<Company, 'id' | 'openJobs' | 'createdAt' | 'updatedAt'>;
 
 export interface Job {
   id: string;
@@ -140,7 +145,7 @@ export interface Job {
   preferredSkills: string[];
   qualifications: string | null;
   experience: string | null;
-  employmentType: EmploymentType;
+  employmentType: EmploymentType | null;
   location: string | null;
   category: string | null;
   deadline: string | null;
@@ -149,13 +154,35 @@ export interface Job {
   company: Pick<Company, 'id' | 'name' | 'logoUrl' | 'location'> | null;
   requirementsStatus: TaskStatus;
   requirements: Requirement[];
-  applicationCount?: number;
-  candidateCount?: number;
+  /** Recruiter view only. */
+  requirementsError?: TaskError | null;
+  requirementsVersion?: number;
+  applicationCount?: number | null;
+  candidateCount?: number | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** Body of POST and PUT /recruiter/jobs. */
+export interface JobRequest {
+  title: string;
+  description: string;
+  responsibilities: string | null;
+  requiredSkills: string[];
+  preferredSkills: string[];
+  qualifications: string | null;
+  experience: string | null;
+  employmentType: EmploymentType | null;
+  location: string | null;
+  category: string | null;
+  deadline: string | null;
 }
 
 export interface Cv extends AsyncResource {
   fileName: string;
   uploadedAt: string;
+  /** True when the text was longer than 20,000 characters and only the start was used. */
+  textTruncated: boolean;
   profile: CandidateProfile | null;
   securityFlags: SecurityFlag[];
   timelineFlags: TimelineFlag[];
@@ -163,8 +190,8 @@ export interface Cv extends AsyncResource {
 
 export interface Analysis extends AsyncResource {
   createdAt: string;
-  cv: { id: string; fileName: string };
-  job: { id: string; title: string; companyName: string | null; custom: boolean };
+  cv: { id: string; fileName: string | null };
+  job: { id: string; title: string | null; companyName: string | null; custom: boolean };
   score: Score | null;
   matches: Match[];
   strengths: string[];
@@ -196,12 +223,24 @@ export interface RoadmapProject {
 
 export interface Roadmap extends AsyncResource {
   analysisId: string;
+  jobTitle: string | null;
+  createdAt: string;
   weeks: number;
   hoursPerWeek: number | null;
   objectives: string[];
   milestones: RoadmapMilestone[];
   projects: RoadmapProject[];
   disclaimer: string;
+}
+
+/** Body of POST /analyses: exactly one of jobId and customJob. */
+export type CreateAnalysisRequest =
+  | { cvId: string; jobId: string }
+  | { cvId: string; customJob: { title: string; description: string } };
+
+export interface CreateRoadmapRequest {
+  weeks: number;
+  hoursPerWeek: number | null;
 }
 
 export interface Application {
@@ -219,6 +258,7 @@ export interface Evaluation extends AsyncResource {
   applicationId: string | null;
   candidateName: string | null;
   fileName: string;
+  textTruncated: boolean;
   profile: CandidateProfile | null;
   score: Score | null;
   matches: Match[];
@@ -228,39 +268,82 @@ export interface Evaluation extends AsyncResource {
   securityFlags: SecurityFlag[];
   timelineFlags: TimelineFlag[];
   outdated: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Result of POST /recruiter/jobs/{id}/candidates. */
+export interface CandidateUploadResult {
+  accepted: Evaluation[];
+  rejected: { fileName: string; code: string; message: string }[];
+}
+
+export interface ComparisonCandidate {
+  evaluationId: string;
+  name: string;
+  coverage: number;
+  rank: number;
+  requiredMatched: number;
+  requiredPartial: number;
+  requiredTotal: number;
+}
+
+export interface ComparisonRow {
+  requirementId: string;
+  name: string;
+  importance: Importance;
+  cells: { evaluationId: string; status: MatchStatus; evidence: string | null }[];
 }
 
 export interface Comparison extends AsyncResource {
   jobId: string;
   requirements: Requirement[];
-  candidates: { evaluationId: string; name: string; coverage: number; rank: number }[];
-  matrix: { requirementId: string; cells: { evaluationId: string; status: MatchStatus; evidence: string | null }[] }[];
-  recommendation: { evaluationId: string; name: string; reasoning: string } | null;
+  candidates: ComparisonCandidate[];
+  /** Rows follow the job's requirement order; cells follow the candidates order. */
+  matrix: ComparisonRow[];
+  /** Built by code at once; `reasoning` is null until the AI explanation is completed. */
+  recommendation: { evaluationId: string; name: string; tied: boolean; reasoning: string | null } | null;
   summary: string | null;
   similarities: string[];
   differences: string[];
   tradeOffs: string[];
   pointsToVerify: string[];
   notice: string;
+  outdated: boolean;
+  createdAt: string;
 }
 
+export type GraphNodeType = 'JOB' | 'CANDIDATE' | 'SKILL' | 'DOMAIN' | 'QUALIFICATION';
+export type GraphCoverage = 'COVERED' | 'MISSING' | 'EXTRA';
+export type GraphEdgeType =
+  | 'REQUIRES_SKILL' | 'PREFERS_SKILL' | 'REQUIRES_QUALIFICATION' | 'HAS_DEMONSTRATED_SKILL' | 'HAS_QUALIFICATION'
+  | 'BELONGS_TO_DOMAIN';
+
+/** Fields that do not apply to a node are left out. */
 export interface GraphNode {
   id: string;
-  type: 'JOB' | 'CANDIDATE' | 'SKILL' | 'DOMAIN' | 'QUALIFICATION';
+  type: GraphNodeType;
   label: string;
-  coverage?: number | 'COVERED' | 'MISSING' | 'EXTRA';
+  /** Candidates: coverage percentage. */
+  score?: number;
+  /** Skills and qualifications. */
+  coverage?: GraphCoverage;
   demonstratedBy?: number;
+  importance?: Importance;
+  requirementId?: string;
 }
 
 export interface GraphEdge {
   id: string;
   source: string;
   target: string;
-  type: string;
+  type: GraphEdgeType;
   evidence?: string;
+  strength?: 'MATCHED' | 'PARTIALLY_MATCHED';
 }
 
 export interface Graph {
+  jobId: string;
   nodes: GraphNode[];
   edges: GraphEdge[];
 }

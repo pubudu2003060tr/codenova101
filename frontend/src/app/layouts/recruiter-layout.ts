@@ -66,7 +66,7 @@ export class RecruiterLayout {
       return null;
     }
     const pick = new URLSearchParams(query).get('pick');
-    const section = path.match(/^\/recruiter\/jobs\/[^/]+\/(applications|candidates|comparison|graph)$/)?.[1] ?? pick;
+    const section = path.match(/^\/recruiter\/jobs\/[^/]+\/(applications|candidates|comparison|graph)(\/|$)/)?.[1] ?? pick;
     return isJobSection(section) ? section : 'jobs';
   });
 }

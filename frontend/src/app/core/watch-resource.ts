@@ -1,5 +1,5 @@
 import { Observable, filter, interval, merge, of, switchMap, takeWhile } from 'rxjs';
-import { AsyncResource, ResourceType } from './models';
+import { AsyncResource, ResourceType, TaskStatus } from './models';
 import { RealtimeService } from './realtime.service';
 
 const FALLBACK_REFRESH_MS = 10000;
@@ -11,11 +11,12 @@ const FALLBACK_REFRESH_MS = 10000;
  * the socket is down, so the page is correct with or without WebSocket. Unsubscribe when the page is destroyed
  * (for example with takeUntilDestroyed).
  */
-export function watchResource<T extends AsyncResource>(
+export function watchResource<T>(
   realtime: RealtimeService,
   type: ResourceType,
   id: string,
   load: () => Observable<T>,
+  statusOf: (resource: T) => TaskStatus = (resource) => (resource as AsyncResource).status,
 ): Observable<T> {
   const triggers = merge(
     of(null),
@@ -25,7 +26,7 @@ export function watchResource<T extends AsyncResource>(
   );
   return triggers.pipe(
     switchMap(() => load()),
-    takeWhile((resource) => isInProgress(resource), true),
+    takeWhile((resource) => isInProgress({ status: statusOf(resource) }), true),
   );
 }
 

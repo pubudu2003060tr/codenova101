@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="41.5692" height="48" viewBox="0 0 41.5692 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Polygon">
+<path d="M20.7846 0L41.5692 12V36L20.7846 48L0 36V12L20.7846 0Z" fill="#EAEEFD"/>
+<mask id="stroke0_0_238" fill="white">
+<path d="M20.7846 0L41.5692 12V36L20.7846 48L0 36V12L20.7846 0Z"/>
+</mask>
+<path d="M20.7846 0L41.5692 12V36L20.7846 48L0 36V12L20.7846 0Z" stroke-width="4" stroke="#A9B7F5" mask="url(#stroke0_0_238)"/>
+</g>
+</svg>
