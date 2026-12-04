@@ -1,21 +1,7 @@
 // Global styles. Design tokens and element defaults live in src/styles/.
-@use '@angular/material' as mat;
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/shell';
-
-html {
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: 'Plus Jakarta Sans',
-      density: 0,
-    )
-  );
-}
 
 body {
   color-scheme: light;

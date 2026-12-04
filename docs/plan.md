@@ -25,7 +25,7 @@ Done.
 
 | Backend | Frontend |
 |---|---|
-| Docker: RabbitMQ (`.env.example` and profiles are done) | Angular project in `frontend/`, Angular Material, dev proxy to `:8080` |
+| Docker: RabbitMQ (`.env.example` and profiles are done) | Angular project in `frontend/`, design tokens and base styles (Angular Material was dropped: the Figma designs use custom components), dev proxy to `:8080` |
 | Spring Security with JWT, register, login, `/me` | Login and register pages |
 | Global error handler, CORS, validation | Auth service, token interceptor, role guards, error toast |
 | `LlmClient`: timeout, retries, schema, validation, repair, fault simulator | Three layout shells: public, applicant, recruiter (sidebar navigation) |

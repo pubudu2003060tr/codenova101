@@ -51,7 +51,7 @@ All approved. D5 and D6 were added on request.
 | D1 | **RabbitMQ task queue** | AI work is published to a queue and handled by 2 consumers. Gives controlled concurrency, survives restarts and keeps HTTP requests fast | 25 min, one more container | Approved. If it causes trouble, switch to an in-process thread pool behind the same interface (10 min) |
 | D2 | **Email notifications** | Mail on application submitted and status changed, sent through the queue. Mailpit in Docker catches mail locally | 25 min | Approved as optional, phase 5 |
 | D3 | **MongoDB** | Already set up. Extracted profiles and analysis results are nested JSON, which fits documents well | none | Approved |
-| D4 | **Angular Material and Cytoscape.js** | UI components and graph drawing | none | Approved |
+| D4 | **Cytoscape.js and custom UI components** | Graph drawing; UI built from the Figma designs on shared design tokens (Angular Material was planned but not needed, so it was removed) | none | Approved |
 | D5 | **WebSocket status updates** | The server pushes a small event when a CV, analysis, roadmap, evaluation, comparison or application changes status. The page then reloads that item through REST | 30 min across both sides | Added, phase 1 |
 | D6 | **Environment-based secrets** | `dev` profile reads a git-ignored `.env`; `prod` profile takes variables from the platform and has no defaults. `.env.example` lists every variable | done | Added |
 
@@ -69,4 +69,4 @@ All approved. D5 and D6 were added on request.
 
 ## Cut order if time runs short
 
-C6, D2, C7, C8, B7, advanced filters in B4, RELATED_TO edges in A7.
+C6, D2, C7, C8, B7, advanced filters in B4, RELATED_TO edges in A7. (Nothing was cut in the end: all of these are built.)
