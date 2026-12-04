@@ -30,7 +30,7 @@ Read these before starting a task. The scope in [docs/features.md](docs/features
 | 2 | Applicant flow: CV, gap analysis, roadmap | Backend done; frontend in progress |
 | 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Backend done; frontend not started |
 | 4 | Recruitment platform: public site, applications | Backend done; frontend not started |
-| 5 | Approved extras | Not started |
+| 5 | Approved extras: search, email, interview questions, CV suggestions | Backend done; frontend not started |
 | 6 | Hardening, README, delivery | Not started |
 
 Update the status when a phase is merged into `dev`.

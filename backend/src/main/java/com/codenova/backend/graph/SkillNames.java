@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Turns skill names into one key per skill, so "Spring-Boot", "springboot" and "Spring Boot" become one node. */
-final class SkillNames {
+public final class SkillNames {
 
 	private static final Map<String, String> ALIASES = Map.ofEntries(
 			Map.entry("springboot", "spring boot"), Map.entry("js", "javascript"), Map.entry("ts", "typescript"),
@@ -17,7 +17,7 @@ final class SkillNames {
 	private SkillNames() {
 	}
 
-	static String key(String name) {
+	public static String key(String name) {
 		if (name == null) {
 			return "";
 		}
@@ -28,7 +28,7 @@ final class SkillNames {
 	}
 
 	/** True when the skill appears as a whole word or phrase in the text, for example "mysql" in "SQL (MySQL)". */
-	static boolean appearsIn(String skillKey, String text) {
+	public static boolean appearsIn(String skillKey, String text) {
 		if (skillKey.isEmpty()) {
 			return false;
 		}

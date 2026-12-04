@@ -223,7 +223,7 @@ Any logged-in user. Used to demonstrate AI failure handling.
   "strengths": [ "Solid Java and REST API experience" ],
   "improvements": [ "No container or deployment experience shown" ],
   "recommendations": [ "Deploy an existing project with Docker and describe it in the CV" ],
-  "cvSuggestions": [ ],
+  "cvSuggestions": [ "If you have deployed the inventory API yourself, say where and how it runs" ],
   "outdated": false
 }
 ```
@@ -355,13 +355,13 @@ A company profile is required first (`409 INVALID_STATE`).
   "matches": [ ],
   "strengths": [ "The candidate built REST APIs with Spring Boot for 40 stores." ],
   "pointsToVerify": [ "Docker experience is not demonstrated in the CV." ],
-  "interviewQuestions": [ ],
+  "interviewQuestions": [ "You list Docker in your skills; describe a service you containerised and how it was deployed." ],
   "securityFlags": [ ], "timelineFlags": [ ],
   "outdated": false, "createdAt": "...", "updatedAt": "..."
 }
 ```
 
-`source`: `APPLICATION`, `DIRECT_UPLOAD`. `interviewQuestions` stays empty until the optional phase 5 feature. Show `timelineFlags` and `pointsToVerify` together as "Points to verify".
+`source`: `APPLICATION`, `DIRECT_UPLOAD`. `interviewQuestions`: up to 5 questions for the interviewer, aimed at this candidate's partly matched and unverifiable requirements, written to be asked directly ("you"). Filled together with `strengths`; empty if that step failed. Show `timelineFlags` and `pointsToVerify` together as "Points to verify".
 
 ### Applications
 
@@ -382,6 +382,7 @@ A company profile is required first (`409 INVALID_STATE`).
 - Status can move freely between `UNDER_REVIEW`, `SHORTLISTED`, `REJECTED` and `ACCEPTED`. Setting `SUBMITTED` again returns `400`; an unknown status returns `400`.
 - Each application's evaluation appears in `/recruiter/jobs/{id}/evaluations` with `source: "APPLICATION"`. Open it for the full result and `/recruiter/evaluations/{id}/cv` for the CV. It cannot be deleted.
 - A new application sends an `APPLICATION` event to the recruiter.
+- Emails (sent through the queue, `MAIL_ENABLED=true`): on apply, "Application received" to the applicant and "New application" to the recruiter; on a status change, "Application update" to the applicant. Setting the same status again sends nothing. A failed email is logged and stored as `FAILED` in the `emails` collection; it never changes the API response. Locally, open Mailpit at http://localhost:8025 to read them.
 
 ### Comparison
 
@@ -446,15 +447,26 @@ Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_D
 - Skill names are normalised (case, spacing, common aliases such as `springboot`), so one skill is one node.
 - `RELATED_TO` edges are not built (cut from scope). Filtering by skill or domain is done in the frontend.
 
-### Natural-language search (optional)
+### Natural-language search
 
-`POST /recruiter/jobs/{id}/search` with `{ "query": "who has cloud experience and led a team?" }`
+`POST /recruiter/jobs/{id}/search` with `{ "query": "who has cloud experience and led a team?" }` (3-300 characters). `200`:
 
 ```json
 {
-  "filters": { "skills": ["AWS", "Azure"], "domains": ["Cloud"], "keywords": ["led a team", "team lead"], "minExperienceYears": null },
-  "results": [ { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "matchedOn": ["Skill: AWS", "Experience: led a team of 4"] } ]
+  "query": "who has cloud experience and led a team?",
+  "filters": { "skills": ["AWS", "Azure"], "domains": ["Cloud"], "keywords": ["led a team"], "minExperienceYears": null },
+  "keywordFallback": false,
+  "results": [
+    { "evaluationId": "...", "name": "Alex Perera", "coverage": 67, "matchedOn": ["Skill: AWS", "Domain: Cloud", "Text: Led a team of four developers."] }
+  ]
 }
 ```
 
-If the model fails, `filters` is `null` and the query runs as a plain keyword search.
+- The model only turns the question into `filters`; code searches the job's `COMPLETED` evaluations (profile skills, demonstrated matches and CV text). The model never decides who matches.
+- `matchedOn` entries start with `Experience:`, `Skill:`, `Domain:` or `Text:` (a CV sentence that contains every word of a phrase). Show them as the reason for each result.
+- `minExperienceYears` is a hard filter. When skills or phrases are asked for, at least one must match; a domain alone matches only when the question asks for nothing more specific.
+- Results are sorted by number of reasons, then coverage. An empty `results` array is a normal answer ("no candidates match").
+- When the model fails, `keywordFallback` is `true`, `filters` is `null`, and the meaningful words of the question are searched as plain text. Search always answers.
+- A question with nothing to search for (for example only instructions to the model) returns no results.
+- Other recruiter's job: `404`. Query too short or too long: `400 VALIDATION_ERROR`.
+- One candidate can appear twice if the same person applied and was also uploaded directly; they are separate evaluations.
