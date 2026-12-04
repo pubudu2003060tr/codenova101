@@ -5,8 +5,12 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'app-placeholder-page',
   template: `
-    <h1>{{ title }}</h1>
-    <p>This page is not built yet.</p>
+    <header class="page-header">
+      <div>
+        <h1>{{ title }}</h1>
+        <p>This page is not built yet.</p>
+      </div>
+    </header>
   `,
 })
 export class PlaceholderPage {
