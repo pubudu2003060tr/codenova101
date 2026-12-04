@@ -35,6 +35,9 @@ public class RoadmapGenerator {
 
 	/** Required gaps must all be covered when there are at most this many; beyond that the model may prioritise. */
 	private static final int MAX_REQUIRED_GAPS_TO_ENFORCE = 8;
+	/** Used when the applicant gives no hours per week; the prompt says the same. */
+	static final int DEFAULT_HOURS_PER_WEEK = 8;
+	private static final double WORKLOAD_TOLERANCE = 1.25;
 
 	private static final String SYSTEM = """
 			You create a personalised, time-bound learning roadmap for a job applicant from their gap analysis.
@@ -42,7 +45,8 @@ public class RoadmapGenerator {
 			- milestones: consecutive periods inside the timeframe, in weeks. Each has a title, startWeek, endWeek, the \
 			requirementIds it addresses, topics, prerequisites, practical exercises, expected outcomes and a checkpoint \
 			that shows the milestone is done.
-			- Fit the workload to the hours per week.
+			- estimatedHours: the study hours each milestone needs. It must fit the milestone: at most \
+			(endWeek - startWeek + 1) x the hours per week. Cut or simplify topics rather than overload a week.
 			- projects: 1 or 2 portfolio projects that each close several gaps at once. Each lists the requirementIds it \
 			closes, concrete deliverables, and resumeBullet: one honest CV line the applicant can add after finishing it.
 			- objectives: 2 to 5 learning objectives.
@@ -73,22 +77,24 @@ public class RoadmapGenerator {
 				"milestones", array(object("title", string(), "startWeek", integer(), "endWeek", integer(),
 						"requirementIds", array(enumOf(ids.toArray(String[]::new))), "topics", array(string()),
 						"prerequisites", array(string()), "exercises", array(string()), "outcomes", array(string()),
-						"checkpoint", string())),
+						"checkpoint", string(), "estimatedHours", integer())),
 				"projects", array(object("title", string(), "description", string(),
 						"closesRequirementIds", array(enumOf(ids.toArray(String[]::new))),
 						"deliverables", array(string()), "resumeBullet", string())));
 
 		LlmRequest request = new LlmRequest("roadmap", SYSTEM, user, schema,
-				json -> validate(json, weeks, new HashSet<>(ids), requiredGapIds, !gaps.isEmpty()));
+				json -> validate(json, weeks, hoursPerWeek == null ? DEFAULT_HOURS_PER_WEEK : hoursPerWeek,
+						new HashSet<>(ids), requiredGapIds, !gaps.isEmpty()));
 		Result raw = llm.call(request, Result.class);
 		return clean(raw);
 	}
 
-	private static List<String> validate(JsonNode json, int weeks, Set<String> ids, Set<String> requiredGapIds,
-			boolean hasGaps) {
+	static List<String> validate(JsonNode json, int weeks, int hoursPerWeek, Set<String> ids,
+			Set<String> requiredGapIds, boolean hasGaps) {
 		JsonChecks checks = new JsonChecks();
 		checks.stringArray(json, "objectives", "objectives", 1, 8, 400);
 		Set<String> covered = new HashSet<>();
+		int totalHours = 0;
 		JsonNode milestones = checks.array(json, "milestones", "milestones", 1, Math.min(12, Math.max(weeks, 1)));
 		for (int i = 0; i < milestones.size(); i++) {
 			JsonNode m = milestones.get(i);
@@ -96,8 +102,13 @@ public class RoadmapGenerator {
 			checks.text(m, "title", path + ".title", 200, false);
 			checks.integer(m, "startWeek", path + ".startWeek", 1, weeks);
 			checks.integer(m, "endWeek", path + ".endWeek", 1, weeks);
-			if (m.path("startWeek").asInt() > m.path("endWeek").asInt()) {
+			int start = m.path("startWeek").asInt();
+			int end = m.path("endWeek").asInt();
+			if (start > end) {
 				checks.add(path + ".startWeek must not be after endWeek.");
+			}
+			else if (start >= 1 && end <= weeks) {
+				totalHours += checkWorkload(checks, m.path("estimatedHours"), path, start, end, hoursPerWeek);
 			}
 			checks.stringArray(m, "topics", path + ".topics", 1, 10, 300);
 			checks.text(m, "checkpoint", path + ".checkpoint", 400, false);
@@ -115,6 +126,11 @@ public class RoadmapGenerator {
 			}
 			collectIds(checks, p.path("closesRequirementIds"), path + ".closesRequirementIds", ids, covered);
 		}
+		int maxTotal = maxHours(weeks, hoursPerWeek);
+		if (totalHours > maxTotal) {
+			checks.add("The milestones need " + totalHours + " hours in total, but " + weeks + " week(s) at "
+					+ hoursPerWeek + " hours a week allow at most " + maxTotal + ". Reduce the workload.");
+		}
 		if (requiredGapIds.size() <= MAX_REQUIRED_GAPS_TO_ENFORCE) {
 			for (String id : requiredGapIds) {
 				if (!covered.contains(id)) {
@@ -123,6 +139,31 @@ public class RoadmapGenerator {
 			}
 		}
 		return checks.problems();
+	}
+
+	/**
+	 * A milestone's workload must fit the weeks it spans at the applicant's hours per week, so a roadmap stays
+	 * realistic. Returns the valid hours, or 0 when the value is rejected.
+	 */
+	private static int checkWorkload(JsonChecks checks, JsonNode hours, String path, int start, int end,
+			int hoursPerWeek) {
+		if (!hours.isIntegralNumber() || hours.asInt() < 1) {
+			checks.add(path + ".estimatedHours must be the whole number of study hours the milestone needs.");
+			return 0;
+		}
+		int max = maxHours(end - start + 1, hoursPerWeek);
+		if (hours.asInt() > max) {
+			checks.add(path + ".estimatedHours is " + hours.asInt() + ", but weeks " + start + " to " + end + " at "
+					+ hoursPerWeek + " hours a week allow at most " + max
+					+ ". Reduce its topics or spread it over more weeks.");
+			return 0;
+		}
+		return hours.asInt();
+	}
+
+	/** Planned hours may exceed the time available by a small margin, because estimates are rough. */
+	private static int maxHours(int weeks, int hoursPerWeek) {
+		return (int) Math.ceil(weeks * hoursPerWeek * WORKLOAD_TOLERANCE);
 	}
 
 	private static void collectIds(JsonChecks checks, JsonNode array, String path, Set<String> ids, Set<String> covered) {
@@ -143,7 +184,7 @@ public class RoadmapGenerator {
 				.map(m -> new Milestone(Texts.clean(m.title(), 150), m.startWeek(), m.endWeek(),
 						Texts.cleanList(m.requirementIds(), 25, 10), Texts.cleanList(m.topics(), 10, 200),
 						Texts.cleanList(m.prerequisites(), 8, 200), Texts.cleanList(m.exercises(), 8, 300),
-						Texts.cleanList(m.outcomes(), 8, 300), Texts.clean(m.checkpoint(), 300)))
+						Texts.cleanList(m.outcomes(), 8, 300), Texts.clean(m.checkpoint(), 300), m.estimatedHours()))
 				.toList();
 		List<Project> projects = raw.projects().stream()
 				.map(p -> new Project(Texts.clean(p.title(), 150), Texts.clean(p.description(), 800),

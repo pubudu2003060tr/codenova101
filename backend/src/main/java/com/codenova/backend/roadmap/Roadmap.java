@@ -36,7 +36,7 @@ public class Roadmap {
 
 	public record Milestone(String title, Integer startWeek, Integer endWeek, List<String> requirementIds,
 			List<String> topics, List<String> prerequisites, List<String> exercises, List<String> outcomes,
-			String checkpoint) {
+			String checkpoint, Integer estimatedHours) {
 	}
 
 	/** A portfolio project that closes several gaps at once. */
