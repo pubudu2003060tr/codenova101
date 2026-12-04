@@ -1,6 +1,8 @@
 # Features
 
-Review list. Tick **Keep** or strike out what should be removed before development starts. Effort is a rough estimate for both developers together.
+The agreed scope. Effort is a rough estimate for both developers together.
+
+**Status: approved on 2026-12-04.** Sections A to E are the scope for this build. Items marked "Optional, phase 5" are built only if time remains. A change to this list is a scope change: update this file and tell the other developer.
 
 ## A. Mandatory challenge features
 
@@ -29,20 +31,20 @@ Review list. Tick **Keep** or strike out what should be removed before developme
 
 ## C. Features that make the platform unique
 
-| # | Feature | How it works | Why it stands out | Effort | Recommendation |
+| # | Feature | How it works | Why it stands out | Effort | Decision |
 |---|---|---|---|---|---|
-| C1 | **Prompt-injection shield** | Code scans CV text for instruction-like phrases ("ignore previous instructions", "rank me first"). Matching lines are removed before the model sees them, the CV gets a warning badge, and all document text is wrapped in delimiters | Strong security story; almost no team builds it | 20 min | Keep |
-| C2 | **Evidence verification** | Each evidence quote returned by the model is searched for in the CV text. A match without real evidence is downgraded to UNVERIFIABLE | Shows the model cannot invent qualifications | 15 min | Keep |
-| C3 | **Project-based gap closing** | The roadmap includes 1-2 portfolio projects, each listing the gaps it closes, deliverables and a resume bullet to add afterwards | More useful than a list of courses; no extra model call | 10 min | Keep |
-| C4 | **Timeline checks** | The model extracts job dates; code detects gaps over 6 months, overlapping roles and impossible dates. Shown to recruiters as "points to verify", never as a rejection reason | The model reads, code decides | 20 min | Keep |
-| C5 | **AI failure simulator** | A development-only setting makes the AI layer return malformed JSON, time out or fail, to demonstrate recovery live | Needed for acceptance workflow 5 | 10 min | Keep |
-| C6 | **Natural-language candidate search** | Recruiter types "who has cloud experience and led a team?". The model returns filters as JSON; code runs them over the stored evaluations | Impressive in a demo | 30 min | Optional, phase 5 |
-| C7 | **Interview questions** | Questions that target each candidate's partial and unverifiable requirements | Small addition to the evaluation | 15 min | Optional, phase 5 |
-| C8 | **CV improvement suggestions** | Suggestions to describe existing experience better; never to add anything untrue | Requested in the brief as optional | 15 min | Optional, phase 5 |
+| C1 | **Prompt-injection shield** | Code scans CV text for instruction-like phrases ("ignore previous instructions", "rank me first"). Matching lines are removed before the model sees them, the CV gets a warning badge, and all document text is wrapped in delimiters | Strong security story; almost no team builds it | 20 min | Approved |
+| C2 | **Evidence verification** | Each evidence quote returned by the model is searched for in the CV text. A match without real evidence is downgraded to UNVERIFIABLE | Shows the model cannot invent qualifications | 15 min | Approved |
+| C3 | **Project-based gap closing** | The roadmap includes 1-2 portfolio projects, each listing the gaps it closes, deliverables and a resume bullet to add afterwards | More useful than a list of courses; no extra model call | 10 min | Approved |
+| C4 | **Timeline checks** | The model extracts job dates; code detects gaps over 6 months, overlapping roles and impossible dates. Shown to recruiters as "points to verify", never as a rejection reason | The model reads, code decides | 20 min | Approved |
+| C5 | **AI failure simulator** | A development-only setting makes the AI layer return malformed JSON, time out or fail, to demonstrate recovery live | Needed for acceptance workflow 5 | 10 min | Approved |
+| C6 | **Natural-language candidate search** | Recruiter types "who has cloud experience and led a team?". The model returns filters as JSON; code runs them over the stored evaluations | Impressive in a demo | 30 min | Approved as optional, phase 5 |
+| C7 | **Interview questions** | Questions that target each candidate's partial and unverifiable requirements | Small addition to the evaluation | 15 min | Approved as optional, phase 5 |
+| C8 | **CV improvement suggestions** | Suggestions to describe existing experience better; never to add anything untrue | Requested in the brief as optional | 15 min | Approved as optional, phase 5 |
 
 ## D. Infrastructure choices
 
-D1-D4 were approved by the team. D5 and D6 were added on request.
+All approved. D5 and D6 were added on request.
 
 | # | Item | Proposal | Cost | Decision |
 |---|---|---|---|---|
@@ -53,7 +55,7 @@ D1-D4 were approved by the team. D5 and D6 were added on request.
 | D5 | **WebSocket status updates** | The server pushes a small event when a CV, analysis, roadmap, evaluation, comparison or application changes status. The page then reloads that item through REST | 30 min across both sides | Added, phase 1 |
 | D6 | **Environment-based secrets** | `dev` profile reads a git-ignored `.env`; `prod` profile takes variables from the platform and has no defaults. `.env.example` lists every variable | done | Added |
 
-## E. Simplifications to approve
+## E. Simplifications (approved)
 
 | # | Simplification | Reason |
 |---|---|---|

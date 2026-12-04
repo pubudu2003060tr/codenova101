@@ -16,9 +16,10 @@ Base URL: `http://localhost:8080/api`. JSON unless stated. Dates are ISO-8601 UT
 |---|---|
 | 400 | `VALIDATION_ERROR` (`details` maps field to message), `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`, `EMPTY_DOCUMENT`, `CV_TEXT_NOT_EXTRACTABLE` |
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
+| 405 | `METHOD_NOT_ALLOWED` |
 | 403 | `FORBIDDEN` |
 | 404 | `NOT_FOUND` (also returned for resources owned by someone else) |
-| 409 | `EMAIL_TAKEN`, `ALREADY_APPLIED`, `DUPLICATE_CV`, `INVALID_STATE`, `NOT_READY` |
+| 409 | `EMAIL_TAKEN`, `ALREADY_APPLIED`, `DUPLICATE_CV`, `INVALID_STATE`, `NOT_READY`, `DUPLICATE` |
 | 500 | `INTERNAL_ERROR` |
 | 503 | `QUEUE_UNAVAILABLE` |
 
@@ -44,7 +45,7 @@ STOMP over WebSocket at `ws://localhost:8080/ws` (through the Angular proxy: `/w
 { "resourceType": "ANALYSIS", "id": "...", "status": "COMPLETED", "jobId": null, "error": null, "at": "2026-12-04T05:40:00Z" }
 ```
 
-`resourceType`: `CV`, `JOB_REQUIREMENTS`, `ANALYSIS`, `ROADMAP`, `EVALUATION`, `COMPARISON`, `APPLICATION` (status changed by a recruiter). `jobId` is set for evaluations, comparisons and job requirements.
+`resourceType`: `CV`, `JOB_REQUIREMENTS`, `ANALYSIS`, `ROADMAP`, `EVALUATION`, `COMPARISON`, `APPLICATION` (status changed by a recruiter), `PING` (development AI test). `jobId` is set for evaluations, comparisons and job requirements.
 
 Events are notifications only and may be missed while disconnected. After connecting or reconnecting, fetch the current page's data once. While disconnected, refresh pending resources every 10 seconds.
 
@@ -112,7 +113,7 @@ Timeline `type`: `EMPLOYMENT_GAP`, `OVERLAPPING_ROLES`, `INVALID_DATES`.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/auth/register` | `{ name, email, password, role }` with role `APPLICANT` or `RECRUITER` | `201 { token, user }` |
+| POST | `/auth/register` | `{ name, email, password, role }` with role `APPLICANT` or `RECRUITER`; password 8-72 characters | `201 { token, user }` |
 | POST | `/auth/login` | `{ email, password }` | `200 { token, user }` |
 | GET | `/me` | | `200 user` |
 | PUT | `/me` | `{ name, title, phone, links[] }` | `200 user` |

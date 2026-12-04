@@ -10,7 +10,7 @@ Handle scenarios that happen often. Handle a rare one only if it can corrupt dat
 
 ## Documents
 
-Read these before starting a task. The scope is **proposed** until the team approves [docs/features.md](docs/features.md).
+Read these before starting a task. The scope in [docs/features.md](docs/features.md) is approved; do not add or remove features without updating it.
 
 | Document | Content |
 |---|---|
