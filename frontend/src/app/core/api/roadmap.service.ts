@@ -9,8 +9,14 @@ import { CreateRoadmapRequest, Page, Roadmap } from '../models';
 export class RoadmapService {
   private readonly http = inject(HttpClient);
 
-  list(size = 50): Observable<Page<Roadmap>> {
-    return this.http.get<Page<Roadmap>>('/api/roadmaps', { params: { page: 0, size } });
+  /** One page, newest first. */
+  list(size = 20, page = 0): Observable<Page<Roadmap>> {
+    return this.http.get<Page<Roadmap>>('/api/roadmaps', { params: { page, size } });
+  }
+
+  /** The roadmaps of one analysis, newest first. */
+  listForAnalysis(analysisId: string, size = 50): Observable<Page<Roadmap>> {
+    return this.http.get<Page<Roadmap>>('/api/roadmaps', { params: { analysisId, page: 0, size } });
   }
 
   get(id: string): Observable<Roadmap> {

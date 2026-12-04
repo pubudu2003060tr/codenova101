@@ -32,6 +32,11 @@ import { CvUploader } from '../cvs/cv-uploader';
             <app-cv-summary [cv]="cv" />
           </label>
         }
+        @if (cvs.hasMore()) {
+          <button type="button" class="btn-ghost load-more" (click)="cvs.loadMore()" [disabled]="cvs.loadingMore()">
+            {{ cvs.loadingMore() ? 'Loading...' : 'Load more' }}
+          </button>
+        }
       </div>
     } @else if (cvs.loadError(); as error) {
       <p class="form-error" role="alert">{{ error.message }}</p>
@@ -42,6 +47,7 @@ import { CvUploader } from '../cvs/cv-uploader';
   styles: `
     :host { display: flex; flex-direction: column; gap: 12px; }
     .options { display: flex; flex-direction: column; gap: 12px; }
+    .load-more { align-self: center; }
     .option {
       position: relative;
       display: block;
@@ -65,7 +71,7 @@ export class CvPicker {
   /** The chosen CV id (two-way bound). */
   readonly selectedId = model<string | null>(null);
 
-  readonly cvs = liveList('CV', () => this.api.list(), (id) => this.api.get(id));
+  readonly cvs = liveList('CV', (page) => this.api.list(20, page), (id) => this.api.get(id));
 
   constructor() {
     // Pick the newest usable CV when nothing is chosen yet.

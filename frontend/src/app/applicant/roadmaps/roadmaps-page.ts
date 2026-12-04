@@ -41,6 +41,11 @@ import { ListRow } from '../../shared/list-row';
             <a class="btn btn-primary" routerLink="/applicant/analyses">Go to analyses</a>
           </app-empty-state>
         }
+        @if (roadmaps.hasMore()) {
+          <button type="button" class="btn-ghost load-more" (click)="roadmaps.loadMore()" [disabled]="roadmaps.loadingMore()">
+            {{ roadmaps.loadingMore() ? 'Loading...' : 'Load more' }}
+          </button>
+        }
       </div>
     } @else {
       <p class="status status-pending" role="status"><span class="spinner" aria-hidden="true"></span>Loading roadmaps...</p>
@@ -50,9 +55,10 @@ import { ListRow } from '../../shared/list-row';
     :host { display: flex; flex-direction: column; gap: 20px; }
     .page-header { margin: 0; }
     .list { display: flex; flex-direction: column; gap: 12px; }
+    .load-more { align-self: center; }
   `,
 })
 export class RoadmapsPage {
   private readonly api = inject(RoadmapService);
-  readonly roadmaps = liveList('ROADMAP', () => this.api.list(), (id) => this.api.get(id));
+  readonly roadmaps = liveList('ROADMAP', (page) => this.api.list(20, page), (id) => this.api.get(id));
 }

@@ -82,7 +82,7 @@ import { CoverageCard, ScoreBreakdown } from '../../shared/score-cards';
         </div>
 
         @if (a.cvSuggestions.length) {
-          <app-insight-list class="card" title="Improve your CV" [groups]="[{ label: 'Suggestions', items: a.cvSuggestions }]" />
+          <app-insight-list class="card" title="How to present your CV" [groups]="[{ label: 'Suggestions', items: a.cvSuggestions }]" />
         }
 
         <section id="roadmap" class="card roadmap" aria-labelledby="roadmap-title">
@@ -135,7 +135,12 @@ export class AnalysisPage {
   readonly id = input.required<string>();
 
   readonly analysis = liveResource('ANALYSIS', (id) => this.api.get(id));
-  private readonly roadmaps = liveList('ROADMAP', () => this.roadmapApi.list(), (id) => this.roadmapApi.get(id));
+  private readonly roadmaps = liveList(
+    'ROADMAP',
+    () => this.roadmapApi.listForAnalysis(this.id()),
+    (id) => this.roadmapApi.get(id),
+    { lazy: true },
+  );
 
   readonly title = computed(() => {
     const a = this.analysis.value();
@@ -160,7 +165,10 @@ export class AnalysisPage {
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => this.analysis.watch(id));
+      untracked(() => {
+        this.analysis.watch(id);
+        this.roadmaps.reload();
+      });
     });
   }
 

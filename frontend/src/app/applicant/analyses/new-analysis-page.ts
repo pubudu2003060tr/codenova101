@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AnalysisService } from '../../core/api/analysis.service';
 import { applyServerErrors } from '../../core/form-errors';
 import { ApiError, CreateAnalysisRequest } from '../../core/models';
 import { CvPicker } from './cv-picker';
+import { JobPicker } from './job-picker';
 
 type TargetMode = 'custom' | 'published';
 
@@ -13,11 +14,11 @@ export const DESCRIPTION_MAX = 20000;
 
 /**
  * New gap analysis (Figma: "Applicant / New analysis"): pick a CV, then a published job or a pasted description.
- * Query parameters `cvId` and `jobId` preselect a CV or a published job.
+ * Query parameters `cvId` and `jobId` preselect a CV or a published job; otherwise the applicant searches open jobs.
  */
 @Component({
   selector: 'app-new-analysis-page',
-  imports: [ReactiveFormsModule, RouterLink, CvPicker],
+  imports: [ReactiveFormsModule, CvPicker, JobPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-header">
@@ -68,10 +69,8 @@ export const DESCRIPTION_MAX = 20000;
                 </div>
               </div>
             </ng-container>
-          } @else if (jobId()) {
-            <p class="selected-job">A published job is selected. Select <strong>Analyse my CV</strong> to compare your CV with it.</p>
           } @else {
-            <p class="muted">Open a job from <a routerLink="/applicant/jobs">Browse jobs</a> and choose “Analyse my CV”, or paste a description instead.</p>
+            <app-job-picker [(selectedId)]="selectedJobId" />
           }
 
           @if (errorMessage()) {
@@ -95,7 +94,6 @@ export const DESCRIPTION_MAX = 20000;
     .step h2 { margin: 0; font-size: 18px; }
     .field-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
     textarea { min-height: 180px; }
-    .selected-job { margin: 0; padding: 14px; border-radius: 12px; background: var(--accent-soft); }
     .hint { margin: 0; font-size: 13px; }
   `,
 })
@@ -109,7 +107,8 @@ export class NewAnalysisPage {
   /** Query parameter: published job to analyse against. */
   readonly jobId = input<string | undefined>();
 
-  readonly mode = signal<TargetMode>('custom');
+  readonly mode = signal<TargetMode>('published');
+  readonly selectedJobId = signal<string | null>(null);
   readonly selectedCvId = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -134,13 +133,15 @@ export class NewAnalysisPage {
       }
     });
     effect(() => {
-      if (this.jobId()) {
+      const jobId = this.jobId();
+      if (jobId) {
         this.mode.set('published');
+        this.selectedJobId.set(jobId);
       }
     });
   }
 
-  readonly canSubmit = computed(() => !!this.selectedCvId() && (this.mode() === 'custom' || !!this.jobId()));
+  readonly canSubmit = computed(() => !!this.selectedCvId() && (this.mode() === 'custom' || !!this.selectedJobId()));
 
   submit(): void {
     this.errorMessage.set(null);
@@ -157,7 +158,7 @@ export class NewAnalysisPage {
       const { title, description } = this.form.getRawValue().customJob;
       request = { cvId, customJob: { title: title.trim(), description: description.trim() } };
     } else {
-      const jobId = this.jobId();
+      const jobId = this.selectedJobId();
       if (!jobId) {
         return;
       }
