@@ -1,0 +1,129 @@
+# Frontend
+
+Angular 20 application in `frontend/`. The backend contract is [api.md](api.md); phases are in [plan.md](plan.md).
+
+## 1. Stack and setup
+
+| Item | Choice |
+|---|---|
+| Framework | Angular 20, standalone components, SCSS |
+| UI | Angular Material |
+| Graph | Cytoscape.js |
+| HTTP | `HttpClient` with functional interceptors |
+| State | Services with signals; no state library |
+| Forms | Reactive forms |
+
+```bash
+cd frontend
+npm install
+npm start        # http://localhost:4200
+npm run build
+```
+
+`proxy.conf.json` forwards `/api` to `http://localhost:8080`, so services call relative URLs such as `/api/cvs` and no CORS setup is needed in development.
+
+## 2. Folder structure
+
+```
+src/app/
+  core/        auth service, token storage, interceptors, guards, API models
+  shared/      status view, score badge, match chip, file upload, empty state
+  layouts/     public-layout, applicant-layout, recruiter-layout
+  public/      home, job-list, job-detail, company-detail, login, register
+  applicant/   overview, cvs, analysis, roadmaps, applications, profile
+  recruiter/   overview, company, jobs, applications, evaluation, comparison, graph
+```
+
+Each area is lazy-loaded through its own routes file.
+
+## 3. Routes
+
+| Path | Page | Access |
+|---|---|---|
+| `/` | Home | Public |
+| `/jobs`, `/jobs/:id` | Job list, job details | Public |
+| `/companies/:id` | Company profile | Public |
+| `/login`, `/register` | Authentication | Public |
+| `/applicant` | Overview | Applicant |
+| `/applicant/jobs` | Find Jobs (reuses the job list) | Applicant |
+| `/applicant/cvs` | My CVs | Applicant |
+| `/applicant/analyses`, `/applicant/analyses/new`, `/applicant/analyses/:id` | Career Gap Analysis | Applicant |
+| `/applicant/roadmaps`, `/applicant/roadmaps/:id` | Learning Roadmaps | Applicant |
+| `/applicant/applications` | My Applications | Applicant |
+| `/applicant/profile` | Profile | Applicant |
+| `/recruiter` | Overview | Recruiter |
+| `/recruiter/company` | Company Profile | Recruiter |
+| `/recruiter/jobs`, `/recruiter/jobs/new`, `/recruiter/jobs/:id` | Job Vacancies | Recruiter |
+| `/recruiter/jobs/:id/applications` | Applications | Recruiter |
+| `/recruiter/jobs/:id/candidates` | Candidate Evaluation | Recruiter |
+| `/recruiter/jobs/:id/comparison` | Candidate Comparison | Recruiter |
+| `/recruiter/jobs/:id/graph` | Skill Knowledge Graph | Recruiter |
+
+Recruiter pages for applications, evaluation, comparison and graph work on one selected job. The sidebar links open a job picker first.
+
+## 4. Core pieces
+
+| Piece | Behaviour |
+|---|---|
+| `AuthService` | Login, register, logout; keeps the token and user in `localStorage` and in a signal |
+| `authInterceptor` | Adds `Authorization: Bearer <token>` to `/api` requests |
+| `errorInterceptor` | On `401`, logs out and opens `/login`. Other errors show `message` from the error body in a snackbar. Field errors from `VALIDATION_ERROR.details` go to the form |
+| `authGuard`, `roleGuard` | Block unauthenticated users and the wrong role; redirect to the user's own dashboard |
+| `pollUntilDone(fn)` | Calls a `GET` every 2.5 s until `status` is `COMPLETED` or `FAILED`; stops when the page is left |
+| API services | One per resource (`CvService`, `AnalysisService`, `JobService`, ...) returning the typed models from `core/models` |
+
+After login, `APPLICANT` goes to `/applicant` and `RECRUITER` to `/recruiter`.
+
+## 5. Shared components
+
+| Component | Purpose |
+|---|---|
+| `status-view` | One place for async states: `PENDING` and `PROCESSING` show progress text, `FAILED` shows the error message and a Retry button, `COMPLETED` shows the content |
+| `match-chip` | Colour and label for a match status |
+| `score-badge` | Coverage percentage with a "how this is calculated" tooltip |
+| `file-upload` | Drag and drop or pick; checks PDF or TXT and 5 MB before uploading |
+| `flag-badge` | Security warning and timeline "points to verify" |
+| `empty-state` | Icon, message and one action |
+
+**Colours**
+
+| State | Colour |
+|---|---|
+| `MATCHED`, graph `COVERED` | Green |
+| `PARTIALLY_MATCHED` | Amber |
+| `NOT_DEMONSTRATED`, graph `MISSING` | Red |
+| `UNVERIFIABLE`, graph `EXTRA` | Grey |
+
+Always show the label with the colour.
+
+## 6. Key screens
+
+**Gap analysis result.** Header with job, CV and score badge. Three sections: What You Have (`MATCHED`), Partially Matched, What You Haven't Demonstrated (`NOT_DEMONSTRATED` and `UNVERIFIABLE`). Each row shows the requirement, a Required or Preferred tag, the evidence quote and the explanation. Below: strengths, areas to improve, recommendations, and a "Generate roadmap" form (4 weeks, 3 months, 6 months, custom; optional hours per week).
+
+**Roadmap.** Objectives, then a vertical timeline of milestones ("Weeks 1-3") with topics, exercises, outcomes and checkpoint. A separate "Portfolio projects" section with deliverables and the resume bullet. The disclaimer is always visible.
+
+**Candidate evaluation.** Multi-file upload. Files in `rejected` are listed with their reason. One card per candidate with its own `status-view`, so a failed CV shows Retry while the others continue. A completed card shows the name, coverage, match counts, flags and a link to details. Checkboxes select candidates for comparison.
+
+**Comparison.** Table with requirements as rows and candidates as columns; each cell is a `match-chip` with the evidence in a tooltip. Coverage and rank in the column header. The matrix shows at once; the AI explanation uses `status-view`. The advisory notice is always visible.
+
+**Knowledge graph.** Cytoscape canvas with a side panel. Node shape and colour by type; skill nodes coloured by coverage. Filters for candidate, domain and skill. Clicking a node or edge shows its details and evidence. A legend explains the colours.
+
+## 7. UX rules
+
+- Every page has loading, empty and error states.
+- Disable a submit button while its request is running, to stop double submits.
+- Ask for confirmation before deleting a CV.
+- Never show raw error objects or stack traces.
+- A failed AI task never blocks the rest of the page.
+- Analysing and applying are separate buttons with separate confirmation.
+
+## 8. Build order
+
+| Phase | Work |
+|---|---|
+| 1 | Core (auth, interceptors, guards), three layouts, login and register, `status-view`, models |
+| 2 | My CVs, new analysis, analysis result, roadmap |
+| 3 | Company, jobs, candidate evaluation, comparison, graph |
+| 4 | Home, job list and details, company page, applications for both roles |
+| 5 | Approved extras |
+| 6 | Polish, empty states, demo run |

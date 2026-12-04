@@ -18,6 +18,7 @@ Read these before starting a task. The scope is **proposed** until the team appr
 | [docs/features.md](docs/features.md) | Feature list, unique features and choices to approve |
 | [docs/plan.md](docs/plan.md) | Phases for backend and frontend |
 | [docs/api.md](docs/api.md) | API contract between backend and frontend |
+| [docs/frontend.md](docs/frontend.md) | Angular structure, routes, shared components and screens |
 | [docs/architecture.md](docs/architecture.md) | System, AI pipeline, data model, reliability and security |
 
 ## Phases

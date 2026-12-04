@@ -16,7 +16,7 @@ Built in a 5-hour hackathon by a team of 2.
 | Part | Technology |
 |---|---|
 | Backend | Spring Boot 4.1, Java 21, Maven (`backend/`) |
-| Frontend | Angular (`frontend/`, not created yet) |
+| Frontend | Angular 20, Angular Material, Cytoscape.js (`frontend/`, see [docs/frontend.md](docs/frontend.md)) |
 | Database | MongoDB 7, single-node replica set (`docker-compose.yml`) |
 | Queue | RabbitMQ for AI tasks (proposed, not set up yet) |
 | AI | `gemma4:26b` through the company-provided Ollama endpoint |
