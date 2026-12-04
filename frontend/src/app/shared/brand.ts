@@ -6,10 +6,10 @@ import { RouterLink } from '@angular/router';
   selector: 'app-brand',
   imports: [RouterLink],
   template: `
-    <a routerLink="/" class="brand" aria-label="codenova home">
-      <span class="brand-mark" aria-hidden="true">cn</span>
+    <a routerLink="/" class="brand" aria-label="Talenta home">
+      <img class="brand-mark" src="images/talenta-mark.png" alt="" width="42" height="38" />
       <span class="brand-text">
-        <strong>codenova</strong>
+        <strong>Talenta</strong>
         <small>Career intelligence</small>
       </span>
     </a>

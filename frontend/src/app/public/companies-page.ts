@@ -15,7 +15,7 @@ import { EmptyState } from '../shared/empty-state';
     <header class="intro">
       <div>
         <h1>Companies</h1>
-        <p>Teams hiring on codenova. Open a company to see its roles.</p>
+        <p>Teams hiring on Talenta. Open a company to see its roles.</p>
       </div>
       @if (companies()?.length) {
         <label class="visually-hidden" for="filter">Filter companies</label>

@@ -17,9 +17,7 @@ export interface AuthCopy {
   createLinkText: string;
   /** The other role's pages. */
   otherQuestion: string;
-  otherLoginText: string;
   otherRegisterText: string;
-  otherLoginUrl: string;
   otherRegisterUrl: string;
 }
 
@@ -39,9 +37,7 @@ export const AUTH_COPY: Record<Role, AuthCopy> = {
     registerUrl: '/applicant/register',
     createLinkText: 'Create an applicant account',
     otherQuestion: 'Are you hiring?',
-    otherLoginText: 'Go to recruiter log in',
     otherRegisterText: 'Go to recruiter sign up',
-    otherLoginUrl: '/recruiter/login',
     otherRegisterUrl: '/recruiter/register',
   },
   RECRUITER: {
@@ -59,9 +55,7 @@ export const AUTH_COPY: Record<Role, AuthCopy> = {
     registerUrl: '/recruiter/register',
     createLinkText: 'Create a recruiter account',
     otherQuestion: 'Looking for a job?',
-    otherLoginText: 'Go to applicant log in',
     otherRegisterText: 'Go to applicant sign up',
-    otherLoginUrl: '/applicant/login',
     otherRegisterUrl: '/applicant/register',
   },
 };

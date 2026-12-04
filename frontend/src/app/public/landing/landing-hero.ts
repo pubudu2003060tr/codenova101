@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-/** Landing hero (Figma: Hero on "Public / Home"): headline, job search and the two ways in. */
+/** Landing hero (Figma: Hero on "Public / Home"): headline and job search on the accent gradient with the illustration. */
 @Component({
   selector: 'app-landing-hero',
   imports: [FormsModule, RouterLink],
@@ -11,17 +11,8 @@ import { Router, RouterLink } from '@angular/router';
     <section class="hero" aria-labelledby="hero-title">
       <img class="art" src="images/banner-illustration.svg" alt="" width="1120" height="232" />
       <div class="copy">
-        <span class="eyebrow"><span class="dot"></span>AI career and hiring platform</span>
         <h1 id="hero-title">Find the job.<br />See your gaps.</h1>
         <p>Check your CV against any open role, see exactly what you have and what is missing, and get a learning plan that fits your time.</p>
-        <div class="ctas">
-          @if (dashboardUrl(); as url) {
-            <a class="btn btn-light" [routerLink]="url">Go to my dashboard <span class="icon" aria-hidden="true">arrow_forward</span></a>
-          } @else {
-            <a class="btn btn-light" routerLink="/applicant/register">Analyse my CV, free</a>
-            <a class="btn btn-outline-light" routerLink="/recruiter/register">I am hiring</a>
-          }
-        </div>
       </div>
     </section>
 
@@ -58,15 +49,8 @@ import { Router, RouterLink } from '@angular/router';
       mask-image: linear-gradient(to right, transparent, #000 22%);
     }
     .copy { position: relative; display: flex; flex-direction: column; gap: 16px; max-width: 520px; padding: 48px 56px 72px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 12px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); font-size: 13px; font-weight: 600; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ef0c0; box-shadow: 0 0 0 3px rgb(158 240 192 / 0.3); }
     h1 { margin: 0; color: var(--white); font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
     p { margin: 0; font-size: 17px; line-height: 1.55; opacity: 0.92; }
-    .ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-    .btn-light { background: var(--white); border-color: var(--white); color: var(--accent); }
-    .btn-light:hover { background: #f1f4ff; color: var(--accent); }
-    .btn-outline-light { background: transparent; border-color: rgb(255 255 255 / 0.6); color: var(--white); }
-    .btn-outline-light:hover { background: rgb(255 255 255 / 0.12); border-color: var(--white); color: var(--white); }
     .search {
       position: relative;
       z-index: 1;
@@ -96,8 +80,6 @@ import { Router, RouterLink } from '@angular/router';
 export class LandingHero {
   private readonly router = inject(Router);
 
-  /** Set when the visitor is logged in. */
-  readonly dashboardUrl = input<string | null>(null);
   readonly suggestions = ['Java', 'React', 'Data analyst', 'Internship', 'Remote'];
   query = '';
 
