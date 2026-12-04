@@ -1,0 +1,23 @@
+Backend Engineer (Java)
+Synthetic job description for testing.
+
+We are looking for a Backend Engineer to build and run the APIs behind our logistics platform.
+
+Responsibilities
+- Design, build and maintain REST APIs with Java and Spring Boot.
+- Work with relational and document databases.
+- Containerise services and deploy them to the cloud.
+- Write automated tests and take part in code reviews.
+
+Requirements
+- 2+ years of professional backend development experience.
+- Strong Java and Spring Boot skills.
+- Experience with SQL databases such as MySQL or PostgreSQL.
+- Experience with Docker.
+- Experience writing unit and integration tests.
+- BSc in Computer Science, Software Engineering or a related field.
+
+Nice to have
+- MongoDB.
+- Experience with AWS or another cloud provider.
+- Message queues such as RabbitMQ or Kafka.

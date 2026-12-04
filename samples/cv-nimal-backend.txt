@@ -1,0 +1,29 @@
+NIMAL FERNANDO
+Junior Backend Developer
+Synthetic CV for testing. This person does not exist.
+
+SUMMARY
+Backend developer with about two years of experience building REST APIs with Java and Spring Boot. Comfortable with relational databases and Git-based team workflows.
+
+EXPERIENCE
+Software Engineer - Lanka Retail Systems (2024-03 to present)
+- Built and maintained REST APIs with Java 17 and Spring Boot for an order management system used by 40 stores.
+- Designed MySQL schemas and wrote optimised queries that reduced report generation time by 35%.
+- Wrote unit tests with JUnit 5 and Mockito for service-layer business logic.
+- Took part in code reviews and sprint planning in a Scrum team of six developers.
+
+Software Engineering Intern - BlueWave Solutions (2023-01 to 2023-06)
+- Implemented CRUD endpoints with Spring Boot and Spring Data JPA.
+- Fixed bugs in a legacy PHP admin panel.
+
+EDUCATION
+BSc (Hons) in Software Engineering - University of Colombo, 2023
+
+SKILLS
+Java, Spring Boot, Spring Data JPA, MySQL, REST APIs, JUnit 5, Mockito, Git, Scrum, Basic Linux commands
+
+PROJECTS
+Library Booking API - A personal project: a Spring Boot REST API with MySQL and JWT login for booking study rooms.
+
+CERTIFICATIONS
+Oracle Certified Associate, Java SE 8 Programmer
