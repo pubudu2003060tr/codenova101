@@ -15,6 +15,8 @@ import com.codenova.backend.matching.Match;
 import com.codenova.backend.matching.Match.MatchStatus;
 import com.codenova.backend.roadmap.Roadmap.Milestone;
 import com.codenova.backend.roadmap.Roadmap.Project;
+import com.codenova.backend.roadmap.Roadmap.Skill;
+import com.codenova.backend.roadmap.Roadmap.SkillKind;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -42,9 +44,14 @@ public class RoadmapGenerator {
 	private static final String SYSTEM = """
 			You create a personalised, time-bound learning roadmap for a job applicant from their gap analysis.
 			- Cover REQUIRED gaps before PREFERRED ones. Do not teach what the applicant already has; build on their strengths.
-			- milestones: consecutive periods inside the timeframe, in weeks. Each has a title, startWeek, endWeek, the \
-			requirementIds it addresses, topics, prerequisites, practical exercises, expected outcomes and a checkpoint \
-			that shows the milestone is done.
+			- milestones: consecutive periods inside the timeframe, in weeks. Each has a title, startWeek, endWeek, a \
+			two-sentence summary of what the stage achieves, the requirementIds it addresses, prerequisites, practical \
+			exercises, expected outcomes and a checkpoint that shows the milestone is done.
+			- skills: the detailed plan of each milestone, 3 to 6 skills. Each skill has a short name, why: one sentence \
+			on why this job needs it, kind: CORE when it closes a gap or OPTIONAL for a useful extra or alternative, \
+			subtopics: 4 to 8 concrete things to learn in order (specific concepts, commands, APIs or techniques, not \
+			vague words like "basics"), and practice: one hands-on task that proves the skill.
+			- Be specific to the target job and its technologies. Prefer depth on the gaps over breadth.
 			- estimatedHours: the study hours each milestone needs. It must fit the milestone: at most \
 			(endWeek - startWeek + 1) x the hours per week. Cut or simplify topics rather than overload a week.
 			- projects: 1 or 2 portfolio projects that each close several gaps at once. Each lists the requirementIds it \
@@ -68,6 +75,7 @@ public class RoadmapGenerator {
 						.collect(Collectors.joining("\n"));
 		String user = "Target job: " + jobTitle
 				+ "\nTimeframe: " + weeks + " week(s), weeks 1 to " + weeks
+				+ "\nMilestones: " + minMilestones(weeks) + " to " + maxMilestones(weeks) + " (about one every 2 to 3 weeks)"
 				+ "\nHours per week: " + (hoursPerWeek == null ? "not specified, assume about 8" : hoursPerWeek)
 				+ "\nAlready demonstrated: " + (strengths.isEmpty() ? "nothing specific" : String.join(", ", strengths))
 				+ "\n\nGaps (id | importance | status | requirement):\n" + gapLines;
@@ -75,7 +83,9 @@ public class RoadmapGenerator {
 		Map<String, Object> schema = object(
 				"objectives", array(string()),
 				"milestones", array(object("title", string(), "startWeek", integer(), "endWeek", integer(),
-						"requirementIds", array(enumOf(ids.toArray(String[]::new))), "topics", array(string()),
+						"summary", string(), "requirementIds", array(enumOf(ids.toArray(String[]::new))),
+						"skills", array(object("name", string(), "why", string(), "kind", enumOf("CORE", "OPTIONAL"),
+								"subtopics", array(string()), "practice", string())),
 						"prerequisites", array(string()), "exercises", array(string()), "outcomes", array(string()),
 						"checkpoint", string(), "estimatedHours", integer())),
 				"projects", array(object("title", string(), "description", string(),
@@ -95,7 +105,7 @@ public class RoadmapGenerator {
 		checks.stringArray(json, "objectives", "objectives", 1, 8, 400);
 		Set<String> covered = new HashSet<>();
 		int totalHours = 0;
-		JsonNode milestones = checks.array(json, "milestones", "milestones", 1, Math.min(12, Math.max(weeks, 1)));
+		JsonNode milestones = checks.array(json, "milestones", "milestones", minMilestones(weeks), maxMilestones(weeks));
 		for (int i = 0; i < milestones.size(); i++) {
 			JsonNode m = milestones.get(i);
 			String path = "milestones[" + i + "]";
@@ -110,7 +120,17 @@ public class RoadmapGenerator {
 			else if (start >= 1 && end <= weeks) {
 				totalHours += checkWorkload(checks, m.path("estimatedHours"), path, start, end, hoursPerWeek);
 			}
-			checks.stringArray(m, "topics", path + ".topics", 1, 10, 300);
+			checks.text(m, "summary", path + ".summary", 500, false);
+			JsonNode skills = checks.array(m, "skills", path + ".skills", 3, 6);
+			for (int j = 0; j < skills.size(); j++) {
+				JsonNode s = skills.get(j);
+				String skillPath = path + ".skills[" + j + "]";
+				checks.text(s, "name", skillPath + ".name", 80, false);
+				checks.text(s, "why", skillPath + ".why", 300, false);
+				checks.oneOf(s, "kind", skillPath + ".kind", List.of("CORE", "OPTIONAL"));
+				checks.stringArray(s, "subtopics", skillPath + ".subtopics", 4, 8, 120);
+				checks.text(s, "practice", skillPath + ".practice", 300, false);
+			}
 			checks.text(m, "checkpoint", path + ".checkpoint", 400, false);
 			collectIds(checks, m.path("requirementIds"), path + ".requirementIds", ids, covered);
 		}
@@ -161,6 +181,15 @@ public class RoadmapGenerator {
 		return hours.asInt();
 	}
 
+	/** At least one milestone per 3 weeks, so a long timeframe is not covered by a few vague stages. */
+	static int minMilestones(int weeks) {
+		return Math.max(1, Math.min(8, (weeks + 2) / 3));
+	}
+
+	static int maxMilestones(int weeks) {
+		return Math.min(12, Math.max(weeks, 1));
+	}
+
 	/** Planned hours may exceed the time available by a small margin, because estimates are rough. */
 	private static int maxHours(int weeks, int hoursPerWeek) {
 		return (int) Math.ceil(weeks * hoursPerWeek * WORKLOAD_TOLERANCE);
@@ -178,13 +207,32 @@ public class RoadmapGenerator {
 		}
 	}
 
+	/** Trims the skill texts and drops skills without a name; validation has already checked the shape. */
+	private static List<Skill> cleanSkills(List<Skill> skills) {
+		if (skills == null) {
+			return List.of();
+		}
+		return skills.stream()
+				.map(s -> new Skill(Texts.clean(s.name(), 80), Texts.clean(s.why(), 300),
+						s.kind() == null ? SkillKind.CORE : s.kind(), Texts.cleanList(s.subtopics(), 8, 120),
+						Texts.clean(s.practice(), 300)))
+				.filter(s -> s.name() != null && !s.name().isBlank())
+				.limit(6)
+				.toList();
+	}
+
 	private static Result clean(Result raw) {
 		List<Milestone> milestones = raw.milestones().stream()
 				.sorted(Comparator.comparing(Milestone::startWeek))
-				.map(m -> new Milestone(Texts.clean(m.title(), 150), m.startWeek(), m.endWeek(),
-						Texts.cleanList(m.requirementIds(), 25, 10), Texts.cleanList(m.topics(), 10, 200),
-						Texts.cleanList(m.prerequisites(), 8, 200), Texts.cleanList(m.exercises(), 8, 300),
-						Texts.cleanList(m.outcomes(), 8, 300), Texts.clean(m.checkpoint(), 300), m.estimatedHours()))
+				.map(m -> {
+					List<Skill> skills = cleanSkills(m.skills());
+					return new Milestone(Texts.clean(m.title(), 150), m.startWeek(), m.endWeek(),
+							Texts.cleanList(m.requirementIds(), 25, 10),
+							Texts.cleanList(skills.stream().map(Skill::name).toList(), 10, 200),
+							Texts.cleanList(m.prerequisites(), 8, 200), Texts.cleanList(m.exercises(), 8, 300),
+							Texts.cleanList(m.outcomes(), 8, 300), Texts.clean(m.checkpoint(), 300), m.estimatedHours(),
+							Texts.clean(m.summary(), 500), skills);
+				})
 				.toList();
 		List<Project> projects = raw.projects().stream()
 				.map(p -> new Project(Texts.clean(p.title(), 150), Texts.clean(p.description(), 800),
