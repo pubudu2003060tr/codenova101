@@ -25,8 +25,8 @@ Read these before starting a task. The scope is **proposed** until the team appr
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Approve scope and API contract | In progress |
-| 1 | Foundation: auth, AI client, queue, Angular shell | Not started |
+| 0 | Approve scope and API contract | Done |
+| 1 | Foundation: auth, AI client, queue, Angular shell | Backend done; frontend in progress |
 | 2 | Applicant flow: CV, gap analysis, roadmap | Not started |
 | 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Not started |
 | 4 | Recruitment platform: public site, applications | Not started |

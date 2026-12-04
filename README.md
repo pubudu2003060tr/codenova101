@@ -24,7 +24,7 @@ Create your local configuration from the repository root (then fill in the value
 cp .env.example .env
 ```
 
-Start MongoDB:
+Start MongoDB and RabbitMQ:
 
 ```bash
 docker compose up -d --wait

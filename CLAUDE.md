@@ -18,14 +18,14 @@ Built in a 5-hour hackathon by a team of 2.
 | Backend | Spring Boot 4.1, Java 21, Maven (`backend/`) |
 | Frontend | Angular 20, Angular Material, Cytoscape.js (`frontend/`, see [docs/frontend.md](docs/frontend.md)) |
 | Database | MongoDB 7, single-node replica set (`docker-compose.yml`) |
-| Queue | RabbitMQ for AI tasks (approved, not set up yet) |
-| Real time | STOMP over WebSocket for status events (planned, phase 1) |
+| Queue | RabbitMQ for AI tasks (`task` package) |
+| Real time | STOMP over WebSocket for status events (`realtime` package) |
 | AI | `gemma4:26b` through the company-provided Ollama endpoint |
 
 ## Commands
 
 ```bash
-docker compose up -d --wait     # start MongoDB (repository root)
+docker compose up -d --wait     # start MongoDB and RabbitMQ (repository root, needs .env)
 cd backend
 ./mvnw spring-boot:run          # run the API on :8080
 ./mvnw clean verify             # build and test (MongoDB must be running)
@@ -67,4 +67,6 @@ Controller -> Service -> Repository, under `com.codenova.backend`.
 - Long-running AI work is asynchronous: `PENDING -> PROCESSING -> COMPLETED | FAILED`.
 - Every status change sends a WebSocket event to the owner. Events carry only type, id and status; data is always read through REST.
 - Spring Boot 4 uses `spring.mongodb.uri`, not `spring.data.mongodb.uri`.
+- Spring Boot 4 uses Jackson 3: import `tools.jackson.databind.*`, not `com.fasterxml.jackson.databind.*`.
+- A new kind of background work is a `TaskType` plus one `TaskHandler` bean; publish it with `TaskPublisher`.
 - Keep it simple. No abstractions that are not needed now.
