@@ -43,9 +43,6 @@ import { AuthShell } from './auth-shell';
         <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Logging in...' : 'Log in' }}</button>
       </form>
       <p class="auth-footer">New here? <a [routerLink]="c.registerUrl" queryParamsHandling="preserve">{{ c.createLinkText }}</a></p>
-      <hr />
-      <p class="auth-footer">{{ c.otherQuestion }}</p>
-      <a class="btn btn-block" [routerLink]="c.otherLoginUrl" queryParamsHandling="preserve">{{ c.otherLoginText }}</a>
     </app-auth-shell>
   `,
 })

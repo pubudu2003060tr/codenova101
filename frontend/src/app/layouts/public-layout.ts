@@ -11,7 +11,7 @@ import { AuthService } from '../core/auth.service';
   template: `
     <div class="public-shell">
       <header class="public-header" [class.open]="menuOpen()">
-        <a routerLink="/" class="wordmark">codenova</a>
+        <a routerLink="/" class="wordmark" aria-label="Talenta home"><img class="wordmark-mark" src="images/talenta-mark.png" alt="" width="35" height="32" />Talenta</a>
         <button type="button" class="menu-toggle btn-ghost" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="public-nav" aria-label="Menu">
           <span class="icon" aria-hidden="true">{{ menuOpen() ? 'close' : 'menu' }}</span>
         </button>
@@ -36,7 +36,7 @@ import { AuthService } from '../core/auth.service';
       <footer class="public-footer">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a routerLink="/" class="wordmark">codenova</a>
+            <a routerLink="/" class="wordmark" aria-label="Talenta home"><img class="wordmark-mark" src="images/talenta-mark.png" alt="" width="35" height="32" />Talenta</a>
             <p>AI-powered recruitment and career development. See your gaps, plan your growth, hire on evidence.</p>
           </div>
           <nav aria-labelledby="footer-seekers">
@@ -50,7 +50,7 @@ import { AuthService } from '../core/auth.service';
           <nav aria-labelledby="footer-recruiters">
             <h2 id="footer-recruiters">Recruiters</h2>
             <ul>
-              <li><a routerLink="/" fragment="why">Why codenova</a></li>
+              <li><a routerLink="/" fragment="why">Why Talenta</a></li>
               <li><a routerLink="/recruiter/register">Start hiring</a></li>
               <li><a routerLink="/recruiter/login">Recruiter log in</a></li>
             </ul>
@@ -69,7 +69,7 @@ import { AuthService } from '../core/auth.service';
           </nav>
         </div>
         <div class="footer-bottom">
-          <span>© {{ year }} codenova</span>
+          <span>© {{ year }} Talenta</span>
           <span>AI results are advisory. Decisions stay with people.</span>
         </div>
       </footer>

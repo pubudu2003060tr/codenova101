@@ -17,16 +17,9 @@
 }
 
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
+  display: block;
+  width: auto;
   height: 38px;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--white);
-  font-size: 16px;
-  font-weight: 700;
 }
 
 .brand-text {
@@ -47,10 +40,18 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--ink);
   font-size: 22px;
   font-weight: 700;
   text-decoration: none;
+
+  .wordmark-mark {
+    width: auto;
+    height: 30px;
+  }
 
   &:hover {
     color: var(--ink);
@@ -198,35 +199,6 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
-}
-
-.realtime {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--canvas);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-
-  &::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--gray-300);
-  }
-
-  &.realtime-on {
-    background: var(--accent-soft);
-    color: var(--accent);
-
-    &::before {
-      background: var(--accent);
-    }
-  }
 }
 
 // ---------- Page header ----------
@@ -429,9 +401,10 @@
   background: var(--accent);
   color: var(--white);
 
-  .wordmark {
-    color: var(--white);
-    font-size: 22px;
+  .auth-logo img {
+    display: block;
+    width: auto;
+    height: 48px;
   }
 
   .auth-panel-copy {

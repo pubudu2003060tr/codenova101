@@ -10,7 +10,7 @@ import { AuthCopy } from './auth-copy';
   template: `
     <div class="auth-split">
       <aside class="auth-panel">
-        <a routerLink="/" class="wordmark">codenova</a>
+        <a routerLink="/" class="auth-logo" aria-label="Talenta home"><img src="images/talenta-logo.png" alt="Talenta" width="161" height="48" /></a>
         <div class="auth-panel-copy">
           <p class="auth-panel-title">{{ copy().panelTitle }}</p>
           <p>{{ copy().panelText }}</p>
@@ -19,7 +19,7 @@ import { AuthCopy } from './auth-copy';
       </aside>
       <main class="auth-main">
         <section class="auth-form" [attr.aria-labelledby]="headingId()">
-          <a routerLink="/" class="wordmark auth-mobile-brand">codenova</a>
+          <a routerLink="/" class="wordmark auth-mobile-brand" aria-label="Talenta home"><img class="wordmark-mark" src="images/talenta-mark.png" alt="" width="35" height="32" />Talenta</a>
           <span class="auth-badge">{{ copy().badge }}</span>
           <ng-content />
         </section>

@@ -3,30 +3,28 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { PublicService } from '../core/api/public.service';
-import { Company, Job } from '../core/models';
+import { Job } from '../core/models';
 import { JobCard } from '../jobs/job-card';
 import { LandingHero } from './landing/landing-hero';
 import { Partners } from './landing/partners';
 import { Principles } from './landing/principles';
-import { WhyCodenova } from './landing/why-codenova';
+import { WhyTalenta } from './landing/why-talenta';
 
 const RECENT_JOBS = 6;
-/** Partners shown in the marquee. */
-const PARTNERS_SHOWN = 16;
 
 /**
  * The landing page for visitors (Figma: "Public / Home", extended). Logged-in users go to their dashboard instead
- * (guestGuard). Recent jobs and partner companies come from the public API; every section still reads well when
+ * (guestGuard). Recent jobs come from the public API; every section still reads well when
  * nothing is published yet.
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, LandingHero, Partners, WhyCodenova, Principles, JobCard],
+  imports: [RouterLink, LandingHero, Partners, WhyTalenta, Principles, JobCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-landing-hero />
 
-    <app-partners class="partners" [companies]="companies() ?? []" aria-labelledby="partners-title" />
+    <app-partners class="partners" aria-labelledby="partners-title" />
 
     <section class="block" aria-labelledby="jobs-title">
       <div class="section-head">
@@ -67,7 +65,7 @@ const PARTNERS_SHOWN = 16;
       }
     </section>
 
-    <app-why-codenova id="why" aria-labelledby="why-title" />
+    <app-why-talenta id="why" aria-labelledby="why-title" />
 
     <app-principles class="block" aria-labelledby="principles-title" />
 
@@ -121,11 +119,4 @@ export class Home {
     ),
   );
 
-  /** Companies with open roles first, then the rest. */
-  readonly companies = toSignal(
-    this.api.companies().pipe(
-      map((list) => [...list].sort((a, b) => (b.openJobs ?? 0) - (a.openJobs ?? 0)).slice(0, PARTNERS_SHOWN)),
-      catchError(() => of<Company[]>([])),
-    ),
-  );
 }

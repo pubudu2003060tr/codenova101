@@ -9,7 +9,7 @@ import { JobBrowser } from '../jobs/job-browser';
   template: `
     <header class="intro">
       <h1>Find your next role</h1>
-      <p>Open jobs from companies on codenova. Open one to apply or to see how well your CV matches it.</p>
+      <p>Open jobs from companies on Talenta. Open one to apply or to see how well your CV matches it.</p>
     </header>
     <app-job-browser
       basePath="/jobs"

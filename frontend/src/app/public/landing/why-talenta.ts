@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Globe } from '../../shared/globe';
 
 const REASONS = [
@@ -9,14 +8,14 @@ const REASONS = [
   { icon: 'groups', title: 'Fair for both sides', text: 'Recruiters compare candidates on the same requirements, see points to verify, and make the final call.' },
 ];
 
-/** "Why codenova": the reasons on the left, an interactive globe on the right. Anchor: #why. */
+/** "Why Talenta": the reasons on the left, an interactive globe on the right. Anchor: #why. */
 @Component({
-  selector: 'app-why-codenova',
-  imports: [RouterLink, Globe],
+  selector: 'app-why-talenta',
+  imports: [Globe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="copy">
-      <span class="eyebrow">Why codenova</span>
+      <span class="eyebrow">Why Talenta</span>
       <h2 id="why-title">Career growth and hiring, built on evidence</h2>
       <p class="lead">One place for job seekers to see where they stand and for companies to hire with reasons they can check, wherever they are.</p>
       <ul>
@@ -30,10 +29,6 @@ const REASONS = [
           </li>
         }
       </ul>
-      <div class="actions">
-        <a class="btn btn-primary" routerLink="/applicant/register">Analyse my CV, free</a>
-        <a class="btn" routerLink="/recruiter/register">Start hiring</a>
-      </div>
     </div>
     <div class="visual">
       <app-globe />
@@ -51,7 +46,6 @@ const REASONS = [
     li > .icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 22px; }
     li strong { font-size: 15px; }
     li p { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
     .visual { position: relative; display: flex; align-items: center; justify-content: center; min-height: 420px; }
     app-globe { position: relative; z-index: 1; }
     .glow { position: absolute; inset: 15%; border-radius: 50%; background: radial-gradient(circle, rgb(74 102 232 / 0.18), transparent 70%); }
@@ -61,6 +55,6 @@ const REASONS = [
     }
   `,
 })
-export class WhyCodenova {
+export class WhyTalenta {
   readonly reasons = REASONS;
 }

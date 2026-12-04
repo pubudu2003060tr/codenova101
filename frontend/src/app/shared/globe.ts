@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
 import type { COBEOptions } from 'cobe';
 
-/** Base settings (from the Magic UI "Globe"), in the codenova accent colour. */
+/** Base settings (from the Magic UI "Globe"), in the Talenta accent colour. */
 const DEFAULT_CONFIG: Omit<COBEOptions, 'width' | 'height' | 'onRender'> = {
   devicePixelRatio: 2,
   phi: 0,
