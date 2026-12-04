@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -15,12 +15,8 @@ import { Router, RouterLink } from '@angular/router';
         <h1 id="hero-title">Find the job.<br />See your gaps.</h1>
         <p>Check your CV against any open role, see exactly what you have and what is missing, and get a learning plan that fits your time.</p>
         <div class="ctas">
-          @if (dashboardUrl(); as url) {
-            <a class="btn btn-light" [routerLink]="url">Go to my dashboard <span class="icon" aria-hidden="true">arrow_forward</span></a>
-          } @else {
-            <a class="btn btn-light" routerLink="/applicant/register">Analyse my CV, free</a>
-            <a class="btn btn-outline-light" routerLink="/recruiter/register">I am hiring</a>
-          }
+          <a class="btn btn-light" routerLink="/applicant/register">Analyse my CV, free</a>
+          <a class="btn btn-outline-light" routerLink="/recruiter/register">I am hiring</a>
         </div>
       </div>
     </section>
@@ -96,8 +92,6 @@ import { Router, RouterLink } from '@angular/router';
 export class LandingHero {
   private readonly router = inject(Router);
 
-  /** Set when the visitor is logged in. */
-  readonly dashboardUrl = input<string | null>(null);
   readonly suggestions = ['Java', 'React', 'Data analyst', 'Internship', 'Remote'];
   query = '';
 

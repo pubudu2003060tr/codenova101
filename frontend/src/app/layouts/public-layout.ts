@@ -24,7 +24,7 @@ import { AuthService } from '../core/auth.service';
             <a class="btn" [routerLink]="auth.homeUrl()">My dashboard</a>
             <button type="button" class="btn-primary" (click)="auth.logout()">Log out</button>
           } @else {
-            <a class="btn" routerLink="/" fragment="recruiters">For recruiters</a>
+            <a class="btn" routerLink="/recruiter/login">For recruiters</a>
             <a class="btn" routerLink="/applicant/login">Log in</a>
             <a class="btn btn-primary" routerLink="/applicant/register">Sign up</a>
           }
@@ -50,7 +50,7 @@ import { AuthService } from '../core/auth.service';
           <nav aria-labelledby="footer-recruiters">
             <h2 id="footer-recruiters">Recruiters</h2>
             <ul>
-              <li><a routerLink="/" fragment="recruiters">How it works</a></li>
+              <li><a routerLink="/" fragment="why">Why codenova</a></li>
               <li><a routerLink="/recruiter/register">Start hiring</a></li>
               <li><a routerLink="/recruiter/login">Recruiter log in</a></li>
             </ul>
