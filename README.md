@@ -1,6 +1,6 @@
-# codenova101
+# Talenta
 
-AI-Powered Recruitment and Career Gap Analysis Platform.
+Talenta is an AI-powered recruitment and career gap analysis platform (repository: `codenova101`).
 
 - **Applicants** upload a CV, compare it with a published job or any pasted job description, see which requirements their CV shows (with quotes from the CV), get a week-by-week upskilling roadmap and apply for jobs.
 - **Recruiters** manage a company and its jobs, evaluate many CVs against a job at once, compare candidates side by side with a recommendation and reasoning, explore a skill knowledge graph, search candidates in plain language and manage applications.

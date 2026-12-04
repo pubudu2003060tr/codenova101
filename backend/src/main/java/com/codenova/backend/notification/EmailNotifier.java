@@ -62,7 +62,7 @@ public class EmailNotifier {
 
 					You can follow it under My Applications: %s/applicant/applications
 
-					CodeNova""".formatted(oneLine(applicant.getName()), title, company, appUrl()),
+					Talenta""".formatted(oneLine(applicant.getName()), title, company, appUrl()),
 					"APPLICATION_SUBMITTED", application.getId());
 		}
 		if (recruiter != null) {
@@ -73,7 +73,7 @@ public class EmailNotifier {
 
 					Review the application: %s/recruiter/jobs/%s/applications
 
-					CodeNova""".formatted(oneLine(recruiter.getName()),
+					Talenta""".formatted(oneLine(recruiter.getName()),
 					applicant == null ? "A candidate" : oneLine(applicant.getName()), title, appUrl(), job.getId()),
 					"APPLICATION_RECEIVED", application.getId());
 		}
@@ -93,7 +93,7 @@ public class EmailNotifier {
 
 				See your applications: %s/applicant/applications
 
-				CodeNova""".formatted(oneLine(applicant.getName()), title, oneLine(job.getCompanyName()), status,
+				Talenta""".formatted(oneLine(applicant.getName()), title, oneLine(job.getCompanyName()), status,
 				appUrl()), "STATUS_" + application.getStatus().name(), application.getId());
 	}
 
