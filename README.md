@@ -123,6 +123,20 @@ In the `dev` profile, the **AI connection test** page (`/applicant/dev-tools` or
 
 `FLAKY` shows a success after a retry. `MALFORMED_JSON` shows repair requests and then a controlled failure. The simulator is not available in the `prod` profile.
 
+### End-to-end tests
+
+Browser tests with Playwright are in [e2e](e2e). They need the backend, the frontend dev server and the demo data, and they use the installed Google Chrome (set `E2E_CHANNEL` to use another browser).
+
+```bash
+cd e2e
+npm install
+npm test            # all tests; the @ai test uses the real model
+npm run test:fast   # skip the @ai test
+npm run report      # open the HTML report
+```
+
+They cover the public site, login and sign-up return links, the applicant and recruiter workspaces, the knowledge graph and AI failure handling (workflow 5). Failure cases such as a closed job or a server error are simulated in the browser, so they do not change data. Each run creates one new test applicant and one 4-week roadmap for Nimal.
+
 ## Architecture
 
 A modular monolith: one Spring Boot application serves the API and also consumes its own background tasks.
