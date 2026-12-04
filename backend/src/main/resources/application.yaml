@@ -1,8 +1,12 @@
+# Common settings for every environment. No secrets and no secret defaults here.
+# Values come from environment variables; see .env.example in the repository root.
 spring:
   application:
     name: backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/codenova?directConnection=true}
+    uri: ${MONGODB_URI}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -12,6 +16,3 @@ management:
     web:
       exposure:
         include: health
-  endpoint:
-    health:
-      show-details: always

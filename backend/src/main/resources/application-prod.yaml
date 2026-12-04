@@ -1,0 +1,6 @@
+# Production. No .env file and no defaults: every value must be provided by the
+# platform (container environment, CI/CD secrets or a secret manager).
+management:
+  endpoint:
+    health:
+      show-details: never

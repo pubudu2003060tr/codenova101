@@ -23,15 +23,16 @@ Rule: when a phase passes its end time, cut its "cut first" items and move on.
 
 | Backend | Frontend |
 |---|---|
-| Docker: RabbitMQ; `.env.example` | Angular project in `frontend/`, Angular Material, dev proxy to `:8080` |
+| Docker: RabbitMQ (`.env.example` and profiles are done) | Angular project in `frontend/`, Angular Material, dev proxy to `:8080` |
 | Spring Security with JWT, register, login, `/me` | Login and register pages |
 | Global error handler, CORS, validation | Auth service, token interceptor, role guards, error toast |
 | `LlmClient`: timeout, retries, schema, validation, repair, fault simulator | Three layout shells: public, applicant, recruiter (sidebar navigation) |
-| Task queue: publisher, consumers, status handling | Shared status component (pending, processing, failed with Retry) and polling helper |
+| Task queue: publisher, consumers, status handling | Shared status component (pending, processing, failed with Retry) |
+| WebSocket endpoint with token check; status event publisher | Realtime service and `watchResource` helper |
 | File validation and text extraction (PDFBox) | Typed API services and models from the contract |
 
-**Done when:** a user can register, log in and reach the right dashboard; a test task goes through the queue and the model.
-**Cut first:** nothing.
+**Done when:** a user can register, log in and reach the right dashboard; a test task goes through the queue and the model, and its status event reaches the browser.
+**Cut first:** WebSocket. The 10-second refresh in `watchResource` keeps every flow working without it.
 
 ## Phase 2: Applicant flow (workflows 1 and 2)
 

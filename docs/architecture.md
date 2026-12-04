@@ -8,6 +8,7 @@ A modular monolith. One Spring Boot application serves the API and also consumes
 flowchart LR
     U[Browser] --> FE[Angular app]
     FE -->|REST and JWT| API[Spring Boot API]
+    API -.->|WebSocket status events| FE
     API --> DB[(MongoDB)]
     API -->|publish task| MQ[[RabbitMQ]]
     MQ -->|consume, 2 at a time| W[AI task workers]
@@ -20,7 +21,7 @@ flowchart LR
 | Part | Technology |
 |---|---|
 | Frontend | Angular, Angular Material, Cytoscape.js |
-| Backend | Spring Boot 4.1, Java 21, Spring Security (JWT), Spring Data MongoDB, Spring AMQP |
+| Backend | Spring Boot 4.1, Java 21, Spring Security (JWT), Spring Data MongoDB, Spring AMQP, Spring WebSocket (STOMP) |
 | Database | MongoDB 7 |
 | Queue | RabbitMQ |
 | Documents | Apache PDFBox |
@@ -43,6 +44,7 @@ Package `com.codenova.backend`. Each module follows Controller -> Service -> Rep
 | `matching` | Shared matching, evidence verification and scoring |
 | `ai` | `LlmClient`, prompts, schemas, validation, fault simulator |
 | `task` | Queue publisher, consumers, status handling |
+| `realtime` | WebSocket endpoint, token check, status events |
 | `security` | Injection shield, ownership checks |
 | `common` | Errors, pagination, configuration |
 
@@ -133,14 +135,16 @@ sequenceDiagram
     W->>W: Set PROCESSING
     W->>AI: Calls with retry and validation
     W->>W: Save result as COMPLETED or FAILED
-    loop every 2-3 seconds
-        FE->>API: GET /analyses/{id}
-    end
+    W-->>FE: WebSocket event (type, id, status)
+    FE->>API: GET /analyses/{id}
 ```
 
 - Messages carry only a task type and a resource id. Document content stays in MongoDB.
 - A worker first makes sure the things it depends on exist (CV profile, job requirements) and creates them if needed, so tasks can run in any order.
 - Workers are idempotent: a task for a resource that is already `COMPLETED` is skipped.
+- After every status change the worker sends a small event to the owner over WebSocket (`/user/queue/updates`). The event holds no document data; the client fetches the resource through the secured REST endpoint.
+- The STOMP connection is authenticated with the same JWT. Users subscribe only to their own queue.
+- If the socket is down, nothing is lost: status is stored in MongoDB and the client refreshes on reconnect.
 - Retries happen inside `LlmClient`. A task that still fails is not re-queued; the user retries it.
 
 ```mermaid
@@ -234,7 +238,29 @@ Built by code from validated data on each request. No graph database.
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_ATTEMPTS`, `LLM_CONCURRENCY`, `LLM_FAULT_MODE` | Reliability |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Queue |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | Email (optional) |
-| `CORS_ALLOWED_ORIGINS` | Frontend origin |
+| `CORS_ALLOWED_ORIGINS` | Frontend origin for CORS and WebSocket |
+| `SPRING_PROFILES_ACTIVE` | `dev` (default) or `prod` |
+
+### Environments and secrets
+
+No secret is stored in the repository. The code reads every setting from environment variables; only the source of those variables changes per environment.
+
+| Environment | Profile | Where values come from |
+|---|---|---|
+| Local development | `dev` | A git-ignored `.env` file in the repository root, copied from `.env.example`. The backend imports it and Docker Compose reads the same file |
+| Shared or production | `prod` | Variables injected by the platform: container environment, CI/CD secrets or a secret manager. No `.env` file is read and there are no defaults |
+
+| File | Content |
+|---|---|
+| `application.yaml` | Common settings with `${VARIABLE}` placeholders; no secrets |
+| `application-dev.yaml` | Imports `.env`; local defaults for non-secret values; detailed health output |
+| `application-prod.yaml` | No defaults; health details hidden |
+| `.env.example` | Every variable with a placeholder value |
+
+- A required variable that is missing stops the application at startup instead of failing later.
+- `prod` ignores `LLM_FAULT_MODE`.
+- Secrets never appear in logs, error responses or the frontend. The Angular app holds no secrets; it only calls relative `/api` and `/ws` paths.
+- Each developer has their own `.env`. Share real values through a private channel, never through Git.
 
 ## 11. Decisions
 
@@ -243,6 +269,6 @@ Built by code from validated data on each request. No graph database.
 | Modular monolith | One deployable; fastest to build and demo |
 | MongoDB instead of a relational database | Profiles, matches, roadmaps and graphs are nested JSON. Integrity comes from unique indexes and service checks |
 | RabbitMQ for AI tasks | Controlled concurrency, fast HTTP responses, tasks survive a restart |
-| Polling instead of WebSockets | Simple and reliable for a few users |
+| WebSocket events with REST as source of truth | Instant progress updates; a missed event cannot cause wrong data |
 | Code-based scoring | Deterministic and explainable |
 | No keyword fallback for matching | A failed analysis is reported as failed, not replaced with a weaker guess |

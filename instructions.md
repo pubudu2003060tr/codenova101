@@ -59,7 +59,7 @@ Update the status when a phase is merged into `dev`.
 
 - All AI features use `gemma4:26b`.
 - This repository is public: no API keys, endpoint secrets or real CVs.
-- Configuration comes from environment variables.
+- Configuration comes from environment variables. Copy `.env.example` to `.env` for local work; never commit `.env`.
 
 ## Git workflow
 
@@ -91,4 +91,5 @@ Never push directly to `main` and never force-push. Merge `dev` into `main` only
 - Accepted CV files: PDF and TXT, up to 5 MB. No OCR, no DOCX.
 - Authentication is in scope: JWT with Applicant and Recruiter roles.
 - One recruiter owns one company.
+- Approved infrastructure: MongoDB, RabbitMQ for AI tasks, WebSocket status updates, email as an optional phase 5 item.
 - Full list: section E of [docs/features.md](docs/features.md).

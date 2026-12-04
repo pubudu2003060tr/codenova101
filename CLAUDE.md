@@ -18,7 +18,8 @@ Built in a 5-hour hackathon by a team of 2.
 | Backend | Spring Boot 4.1, Java 21, Maven (`backend/`) |
 | Frontend | Angular 20, Angular Material, Cytoscape.js (`frontend/`, see [docs/frontend.md](docs/frontend.md)) |
 | Database | MongoDB 7, single-node replica set (`docker-compose.yml`) |
-| Queue | RabbitMQ for AI tasks (proposed, not set up yet) |
+| Queue | RabbitMQ for AI tasks (approved, not set up yet) |
+| Real time | STOMP over WebSocket for status events (planned, phase 1) |
 | AI | `gemma4:26b` through the company-provided Ollama endpoint |
 
 ## Commands
@@ -54,8 +55,16 @@ Controller -> Service -> Repository, under `com.codenova.backend`.
 - Never log document text.
 - Endpoint URL and model name come from `LLM_BASE_URL` and `LLM_MODEL`.
 
+## Configuration and secrets
+
+- Never write a secret, the model endpoint URL or a real credential into a tracked file.
+- Add every new setting as a `${VARIABLE}` placeholder in `application.yaml` and as a placeholder line in `.env.example`.
+- Profile `dev` (default) imports the git-ignored `.env` from the repository root. Profile `prod` has no defaults and reads the real environment.
+- Do not read, print or commit `.env`.
+
 ## Conventions
 
 - Long-running AI work is asynchronous: `PENDING -> PROCESSING -> COMPLETED | FAILED`.
+- Every status change sends a WebSocket event to the owner. Events carry only type, id and status; data is always read through REST.
 - Spring Boot 4 uses `spring.mongodb.uri`, not `spring.data.mongodb.uri`.
 - Keep it simple. No abstractions that are not needed now.
