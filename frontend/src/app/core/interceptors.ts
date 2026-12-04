@@ -31,10 +31,12 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
           const isAuthCall = request.url.startsWith('/api/auth/');
 
           if (response.status === 401 && !isAuthCall) {
-            if (auth.isLoggedIn()) {
+            // Inside a workspace the user must log in again; on a public page the expired session just ends.
+            const inWorkspace = isWorkspacePage(location.pathname);
+            if (auth.isLoggedIn() && inWorkspace) {
               notifications.info('Your session has ended. Please log in again.');
             }
-            auth.logout();
+            auth.logout(inWorkspace);
           } else if (!isAuthCall && !request.context.get(SKIP_ERROR_TOAST)) {
             // Login and register show their own errors inside the form.
             notifications.error(error.message);
@@ -74,4 +76,9 @@ export function toApiError(response: HttpErrorResponse, body: unknown = response
 function isErrorBody(body: unknown): body is { code: string; message: string; details?: Record<string, string> } {
   const value = body as { code?: unknown; message?: unknown } | null;
   return !!value && typeof value === 'object' && typeof value.code === 'string' && typeof value.message === 'string';
+}
+
+/** Pages under /applicant or /recruiter that need a login (not their login and register pages). */
+function isWorkspacePage(path: string): boolean {
+  return /^\/(applicant|recruiter)(\/|$)/.test(path) && !/^\/(applicant|recruiter)\/(login|register)$/.test(path);
 }
