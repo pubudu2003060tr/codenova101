@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { AnalysisService } from '../../core/api/analysis.service';
 import { applyServerErrors } from '../../core/form-errors';
 import { ApiError, CreateAnalysisRequest } from '../../core/models';
-import { JobPicker } from '../../jobs/job-picker';
 import { CvPicker } from '../../shared/cv-picker';
+import { JobPicker } from './job-picker';
 
 type TargetMode = 'custom' | 'published';
 
@@ -14,7 +14,7 @@ export const DESCRIPTION_MAX = 20000;
 
 /**
  * New gap analysis (Figma: "Applicant / New analysis"): pick a CV, then a published job or a pasted description.
- * Query parameters `cvId` and `jobId` preselect a CV or a published job.
+ * Query parameters `cvId` and `jobId` preselect a CV or a published job; otherwise the applicant searches open jobs.
  */
 @Component({
   selector: 'app-new-analysis-page',

@@ -235,7 +235,7 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/analyses/{id}/roadmaps` | `{ "weeks": 12, "hoursPerWeek": 8 }` (`weeks` 1-52, `hoursPerWeek` optional). Analysis must be completed, else `409 NOT_READY`. `202 Roadmap` |
-| GET | `/roadmaps` | Own roadmaps, newest first, paginated |
+| GET | `/roadmaps` | Own roadmaps, newest first, paginated. Optional `?analysisId=` for the roadmaps of one analysis |
 | GET | `/roadmaps/{id}` | |
 | POST | `/roadmaps/{id}/retry` | `202` |
 
@@ -469,4 +469,4 @@ Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_D
 - When the model fails, `keywordFallback` is `true`, `filters` is `null`, and the meaningful words of the question are searched as plain text. Search always answers.
 - A question with nothing to search for (for example only instructions to the model) returns no results.
 - Other recruiter's job: `404`. Query too short or too long: `400 VALIDATION_ERROR`.
-- One candidate can appear twice if the same person applied and was also uploaded directly; they are separate evaluations.
+- When the same CV file was both submitted as an application and uploaded directly, it is listed once, as the application's evaluation. Different files are never merged, even with the same name.

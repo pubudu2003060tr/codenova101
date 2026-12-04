@@ -9,8 +9,9 @@ import { Cv, Page } from '../models';
 export class CvService {
   private readonly http = inject(HttpClient);
 
-  list(size = 50): Observable<Page<Cv>> {
-    return this.http.get<Page<Cv>>('/api/cvs', { params: { page: 0, size } });
+  /** One page, newest first. */
+  list(size = 20, page = 0): Observable<Page<Cv>> {
+    return this.http.get<Page<Cv>>('/api/cvs', { params: { page, size } });
   }
 
   get(id: string): Observable<Cv> {

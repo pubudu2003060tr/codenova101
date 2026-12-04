@@ -39,6 +39,11 @@ import { AnalysisRow } from './analysis-row';
             <a class="btn btn-primary" routerLink="/applicant/analyses/new">Start an analysis</a>
           </app-empty-state>
         }
+        @if (analyses.hasMore()) {
+          <button type="button" class="btn-ghost load-more" (click)="analyses.loadMore()" [disabled]="analyses.loadingMore()">
+            {{ analyses.loadingMore() ? 'Loading...' : 'Load more' }}
+          </button>
+        }
       </div>
     } @else {
       <p class="status status-pending" role="status"><span class="spinner" aria-hidden="true"></span>Loading analyses...</p>
@@ -59,13 +64,14 @@ import { AnalysisRow } from './analysis-row';
     :host { display: flex; flex-direction: column; gap: 20px; }
     .page-header { margin: 0; }
     .list { display: flex; flex-direction: column; gap: 12px; }
+    .load-more { align-self: center; }
     .btn-icon { width: 40px; min-height: 40px; padding: 0; }
   `,
 })
 export class AnalysesPage {
   private readonly api = inject(AnalysisService);
 
-  readonly analyses = liveList('ANALYSIS', () => this.api.list(), (id) => this.api.get(id));
+  readonly analyses = liveList('ANALYSIS', (page) => this.api.list(20, page), (id) => this.api.get(id));
   readonly toDelete = signal<Analysis | null>(null);
   readonly deleting = signal(false);
 
@@ -81,7 +87,10 @@ export class AnalysesPage {
         this.toDelete.set(null);
         this.analyses.remove(analysis.id);
       },
-      error: () => this.deleting.set(false),
+      error: () => {
+        this.deleting.set(false);
+        this.toDelete.set(null);
+      },
     });
   }
 }

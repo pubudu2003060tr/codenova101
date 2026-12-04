@@ -68,8 +68,13 @@ export interface Requirement {
   domain: string | null;
 }
 
-export interface Match extends Requirement {
+/** How a CV relates to one requirement. It has `requirementId`, not an `id` of its own. */
+export interface Match {
   requirementId: string;
+  name: string;
+  category: RequirementCategory;
+  importance: Importance;
+  domain: string | null;
   status: MatchStatus;
   evidence: string | null;
   evidenceVerified: boolean;
@@ -201,24 +206,25 @@ export interface Analysis extends AsyncResource {
   outdated: boolean;
 }
 
+/** Week numbers and texts come from the model and can be null. */
 export interface RoadmapMilestone {
   title: string;
-  startWeek: number;
-  endWeek: number;
+  startWeek: number | null;
+  endWeek: number | null;
   requirementIds: string[];
   topics: string[];
   prerequisites: string[];
   exercises: string[];
   outcomes: string[];
-  checkpoint: string;
+  checkpoint: string | null;
 }
 
 export interface RoadmapProject {
-  title: string;
-  description: string;
+  title: string | null;
+  description: string | null;
   closesRequirementIds: string[];
   deliverables: string[];
-  resumeBullet: string;
+  resumeBullet: string | null;
 }
 
 export interface Roadmap extends AsyncResource {

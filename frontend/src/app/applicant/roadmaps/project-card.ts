@@ -8,7 +8,7 @@ import { RoadmapProject } from '../../core/models';
   template: `
     @let p = project();
     <span class="eyebrow">Portfolio project</span>
-    <h3>{{ p.title }}</h3>
+    <h3>{{ p.title || 'Project' }}</h3>
     @if (closes()) {
       <p class="muted closes">Closes: {{ closes() }}</p>
     }

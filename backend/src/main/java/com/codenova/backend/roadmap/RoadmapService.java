@@ -79,9 +79,13 @@ public class RoadmapService implements TaskHandler {
 		return RoadmapResponse.from(roadmap);
 	}
 
-	public PageResponse<RoadmapResponse> list(AuthUser caller, int page, int size) {
-		Query query = Query.query(Criteria.where("applicantId").is(caller.id()))
-				.with(Sort.by(Sort.Direction.DESC, "createdAt"));
+	/** @param analysisId optional: only the roadmaps of this analysis */
+	public PageResponse<RoadmapResponse> list(AuthUser caller, String analysisId, int page, int size) {
+		Criteria criteria = Criteria.where("applicantId").is(caller.id());
+		if (analysisId != null && !analysisId.isBlank()) {
+			criteria = criteria.and("analysisId").is(analysisId);
+		}
+		Query query = Query.query(criteria).with(Sort.by(Sort.Direction.DESC, "createdAt"));
 		long total = mongo.count(query, Roadmap.class);
 		List<RoadmapResponse> items = mongo.find(query.skip((long) page * size).limit(size), Roadmap.class).stream()
 				.map(RoadmapResponse::from).toList();

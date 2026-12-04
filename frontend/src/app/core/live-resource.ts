@@ -66,8 +66,14 @@ export interface LiveList<T extends { id: string }> {
   /** The items, newest first; null until the first load. */
   readonly items: Signal<T[] | null>;
   readonly loadError: Signal<ApiError | null>;
-  /** Loads the list again. */
+  /** True when a paginated list has more items on the server than are loaded. */
+  readonly hasMore: Signal<boolean>;
+  /** True while the next page is loading. */
+  readonly loadingMore: Signal<boolean>;
+  /** Loads the list again from the first page. */
   reload(): void;
+  /** Appends the next page of a paginated list. */
+  loadMore(): void;
   /** Adds an item to the top, or replaces it, and follows it while it runs. */
   upsert(item: T): void;
   /** Removes an item from the list (after it was deleted). */
@@ -84,8 +90,8 @@ export interface LiveListOptions<T> {
 /** Creates a LiveList and loads it (unless `lazy`). Call from an injection context. */
 export function liveList<T extends { id: string }>(
   type: ResourceType,
-  /** A page or a plain array (some recruiter lists are not paginated). */
-  loadPage: () => Observable<Page<T> | T[]>,
+  /** Loads one page (0-based), or a plain array (some recruiter lists are not paginated). */
+  loadPage: (page: number) => Observable<Page<T> | T[]>,
   loadOne: (id: string) => Observable<T>,
   options: LiveListOptions<T> = {},
 ): LiveList<T> {
@@ -93,7 +99,10 @@ export function liveList<T extends { id: string }>(
   const realtime = inject(RealtimeService);
   const items = signal<T[] | null>(null);
   const loadError = signal<ApiError | null>(null);
+  const hasMore = signal(false);
+  const loadingMore = signal(false);
   const watched = new Map<string, Subscription>();
+  let lastPage = 0;
 
   const replace = (item: T): void =>
     items.update((list) => (list ?? []).map((existing) => (existing.id === item.id ? item : existing)));
@@ -119,18 +128,47 @@ export function liveList<T extends { id: string }>(
 
   let loading: Subscription | undefined;
 
+  /** More pages exist when the server total is larger than what is now listed. */
+  const updateHasMore = (result: Page<T> | T[]): void =>
+    hasMore.set(!Array.isArray(result) && (items()?.length ?? 0) < result.total && result.items.length > 0);
+
   const reload = (): void => {
     loadError.set(null);
     loading?.unsubscribe(); // A newer load wins over one still running.
-    loading = loadPage().subscribe({
+    loadingMore.set(false);
+    loading = loadPage(0).subscribe({
       next: (result) => {
         const list = Array.isArray(result) ? result : result.items;
         stopAll();
+        lastPage = 0;
         items.set(list);
+        updateHasMore(result);
         list.forEach(follow);
       },
       error: (error: ApiError) => loadError.set(error),
     });
+  };
+
+  const loadMore = (): void => {
+    if (!hasMore() || loadingMore()) {
+      return;
+    }
+    loadingMore.set(true);
+    loading = loadPage(lastPage + 1)
+      .pipe(finalize(() => loadingMore.set(false)))
+      .subscribe({
+        next: (result) => {
+          const list = Array.isArray(result) ? result : result.items;
+          lastPage++;
+          // Items added since the first page shift the pages, so skip ones already listed.
+          const known = new Set((items() ?? []).map((item) => item.id));
+          const fresh = list.filter((item) => !known.has(item.id));
+          items.update((current) => [...(current ?? []), ...fresh]);
+          updateHasMore(result);
+          fresh.forEach(follow);
+        },
+        error: () => undefined, // The error interceptor shows the message; the loaded items stay.
+      });
   };
 
   inject(DestroyRef).onDestroy(() => {
@@ -144,7 +182,10 @@ export function liveList<T extends { id: string }>(
   return {
     items: items.asReadonly(),
     loadError: loadError.asReadonly(),
+    hasMore: hasMore.asReadonly(),
+    loadingMore: loadingMore.asReadonly(),
     reload,
+    loadMore,
     upsert(item) {
       const exists = (items() ?? []).some((existing) => existing.id === item.id);
       if (exists) {

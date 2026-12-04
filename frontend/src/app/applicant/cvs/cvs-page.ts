@@ -42,6 +42,11 @@ import { CvUploader } from '../../shared/cv-uploader';
         } @empty {
           <app-empty-state icon="description" title="No CVs yet" message="Upload a text-based PDF or TXT file to get started." />
         }
+        @if (cvs.hasMore()) {
+          <button type="button" class="btn-ghost load-more" (click)="cvs.loadMore()" [disabled]="cvs.loadingMore()">
+            {{ cvs.loadingMore() ? 'Loading...' : 'Load more' }}
+          </button>
+        }
       } @else {
         <p class="status status-pending" role="status"><span class="spinner" aria-hidden="true"></span>Loading your CVs...</p>
       }
@@ -61,13 +66,14 @@ import { CvUploader } from '../../shared/cv-uploader';
   styles: `
     :host { display: flex; flex-direction: column; gap: 20px; }
     .list { display: flex; flex-direction: column; gap: 12px; }
+    .load-more { align-self: center; }
   `,
 })
 export class CvsPage {
   private readonly api = inject(CvService);
   private readonly notifications = inject(NotificationService);
 
-  readonly cvs = liveList('CV', () => this.api.list(), (id) => this.api.get(id));
+  readonly cvs = liveList('CV', (page) => this.api.list(20, page), (id) => this.api.get(id));
   readonly toDelete = signal<Cv | null>(null);
   readonly busyId = signal<string | null>(null);
 
@@ -99,7 +105,11 @@ export class CvsPage {
         this.cvs.remove(cv.id);
         this.notifications.info(`${cv.fileName} was deleted.`);
       },
-      error: () => this.busyId.set(null),
+      error: () => {
+        // The toast explains why (for example a CV sent with an application); close the dialog.
+        this.busyId.set(null);
+        this.toDelete.set(null);
+      },
     });
   }
 
