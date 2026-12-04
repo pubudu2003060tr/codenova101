@@ -52,7 +52,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException e) {
 		return ResponseEntity.badRequest()
-				.body(ErrorResponse.of("FILE_TOO_LARGE", "The file is too large. The limit is 5 MB per file."));
+				.body(ErrorResponse.of("FILE_TOO_LARGE",
+						"The upload is too large. Each file can be up to 5 MB, and one upload can have up to 10 files."));
 	}
 
 	@ExceptionHandler(MultipartException.class)
