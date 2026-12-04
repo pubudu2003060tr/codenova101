@@ -91,6 +91,34 @@ public class EvaluationService {
 		return new UploadResult(accepted, rejected);
 	}
 
+	/**
+	 * Creates and queues the recruiter's evaluation of an applicant's CV. The CV is not copied: the evaluation points to
+	 * it. An evaluation that already exists for this job and CV is reused.
+	 */
+	public Evaluation createForApplication(Job job, Cv cv, String applicationId) {
+		Evaluation evaluation = new Evaluation();
+		evaluation.setJobId(job.getId());
+		evaluation.setCompanyId(job.getCompanyId());
+		evaluation.setRecruiterId(job.getOwnerId());
+		evaluation.setCvId(cv.getId());
+		evaluation.setSource(Source.APPLICATION);
+		evaluation.setApplicationId(applicationId);
+		evaluation.setFileName(cv.getFileName());
+		evaluation.setCandidateName(EvaluationProcessor.candidateName(cv, cv.getFileName()));
+		evaluation.setStatus(TaskStatus.PENDING);
+		evaluation.setCreatedAt(Instant.now());
+		evaluation.setUpdatedAt(evaluation.getCreatedAt());
+		try {
+			evaluation = mongo.insert(evaluation);
+		}
+		catch (DuplicateKeyException e) {
+			return mongo.findOne(Query.query(Criteria.where("jobId").is(job.getId()).and("cvId").is(cv.getId())),
+					Evaluation.class);
+		}
+		queue(evaluation);
+		return evaluation;
+	}
+
 	/** All candidates of the job: completed ones by coverage (highest first), then the rest, newest first. */
 	public List<EvaluationResponse> listForJob(AuthUser caller, String jobId) {
 		Job job = jobs.findOwn(caller, jobId);
