@@ -111,7 +111,7 @@ Priority: **P1** mandatory challenge feature, **P2** platform feature, **P3** on
 |---|---|
 | NFR-1 | The application never crashes on a bad or missing model response |
 | NFR-2 | Long operations are asynchronous with states PENDING, PROCESSING, COMPLETED, FAILED |
-| NFR-3 | No secrets in the repository; configuration from environment variables; `.env.example` provided |
+| NFR-3 | No secrets in the repository; configuration from environment variables; `.env.example` provided; separate `dev` and `prod` profiles |
 | NFR-4 | CVs and analyses are private; recruiters see only CVs submitted to their company or uploaded by them |
 | NFR-5 | CV data goes only to the company-provided model endpoint |
 | NFR-6 | Upload validation by type, size and content |
@@ -119,6 +119,7 @@ Priority: **P1** mandatory challenge feature, **P2** platform feature, **P3** on
 | NFR-8 | Demo data is synthetic |
 | NFR-9 | README covers setup, architecture, AI flow, scoring and limitations |
 | NFR-10 | Both developers have their own commits |
+| NFR-11 | Status changes of background work reach the user in real time over an authenticated WebSocket |
 
 ## 5. Out of scope
 

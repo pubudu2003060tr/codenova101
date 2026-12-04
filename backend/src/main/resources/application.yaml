@@ -1,17 +1,52 @@
+# Common settings for every environment. No secrets and no secret defaults here.
+# Values come from environment variables; see .env.example in the repository root.
 spring:
   application:
     name: backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/codenova?directConnection=true}
+    uri: ${MONGODB_URI}
+  data:
+    mongodb:
+      auto-index-creation: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    listener:
+      simple:
+        concurrency: ${LLM_CONCURRENCY:2}
+        max-concurrency: ${LLM_CONCURRENCY:2}
+        prefetch: 1
+        default-requeue-rejected: false
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 60MB
 
 server:
   port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:480}
+  llm:
+    base-url: ${LLM_BASE_URL}
+    model: "${LLM_MODEL:gemma4:26b}"
+    api-key: ${LLM_API_KEY:}
+    timeout-seconds: ${LLM_TIMEOUT_SECONDS:120}
+    max-attempts: ${LLM_MAX_ATTEMPTS:3}
+    concurrency: ${LLM_CONCURRENCY:2}
+    num-ctx: ${LLM_NUM_CTX:8192}
+    fault-mode: ${LLM_FAULT_MODE:NONE}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
 management:
   endpoints:
     web:
       exposure:
         include: health
-  endpoint:
-    health:
-      show-details: always

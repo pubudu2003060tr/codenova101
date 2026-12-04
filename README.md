@@ -7,6 +7,8 @@ AI-Powered Recruitment and Career Gap Analysis Platform.
 | Path | Content |
 |---|---|
 | `backend/` | Spring Boot 4.1 (Java 21) REST API |
+| `frontend/` | Angular 20 web application |
+| `docs/` | Requirements, plan, API contract, architecture |
 | `docker-compose.yml` | MongoDB 7 (single-node replica set) |
 
 ## Prerequisites
@@ -16,7 +18,13 @@ AI-Powered Recruitment and Career Gap Analysis Platform.
 
 ## Run locally
 
-Start MongoDB from the repository root:
+Create your local configuration from the repository root (then fill in the values):
+
+```bash
+cp .env.example .env
+```
+
+Start MongoDB and RabbitMQ:
 
 ```bash
 docker compose up -d --wait
@@ -35,7 +43,11 @@ Check the application and database connection at <http://localhost:8080/actuator
 
 ## Configuration
 
-| Variable | Default |
-|---|---|
-| `MONGODB_URI` | `mongodb://localhost:27017/codenova?directConnection=true` |
-| `SERVER_PORT` | `8080` |
+All settings are environment variables; `.env.example` lists them. No secret is stored in this repository.
+
+| Environment | Profile | Source of values |
+|---|---|---|
+| Local | `dev` (default) | Git-ignored `.env` in the repository root |
+| Production | `prod` | Variables provided by the platform; no defaults |
+
+See [docs/architecture.md](docs/architecture.md) for details.

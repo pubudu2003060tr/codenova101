@@ -1,0 +1,14 @@
+# Local development. Loads a git-ignored .env file from the repository root
+# (or from backend/) so developers do not export variables by hand.
+spring:
+  config:
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/codenova?directConnection=true}
+
+management:
+  endpoint:
+    health:
+      show-details: always

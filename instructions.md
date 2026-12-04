@@ -10,7 +10,7 @@ Handle scenarios that happen often. Handle a rare one only if it can corrupt dat
 
 ## Documents
 
-Read these before starting a task. The scope is **proposed** until the team approves [docs/features.md](docs/features.md).
+Read these before starting a task. The scope in [docs/features.md](docs/features.md) is approved; do not add or remove features without updating it.
 
 | Document | Content |
 |---|---|
@@ -18,14 +18,15 @@ Read these before starting a task. The scope is **proposed** until the team appr
 | [docs/features.md](docs/features.md) | Feature list, unique features and choices to approve |
 | [docs/plan.md](docs/plan.md) | Phases for backend and frontend |
 | [docs/api.md](docs/api.md) | API contract between backend and frontend |
+| [docs/frontend.md](docs/frontend.md) | Angular structure, routes, shared components and screens |
 | [docs/architecture.md](docs/architecture.md) | System, AI pipeline, data model, reliability and security |
 
 ## Phases
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Approve scope and API contract | In progress |
-| 1 | Foundation: auth, AI client, queue, Angular shell | Not started |
+| 0 | Approve scope and API contract | Done |
+| 1 | Foundation: auth, AI client, queue, Angular shell | Done (frontend has no styling yet) |
 | 2 | Applicant flow: CV, gap analysis, roadmap | Not started |
 | 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Not started |
 | 4 | Recruitment platform: public site, applications | Not started |
@@ -58,7 +59,7 @@ Update the status when a phase is merged into `dev`.
 
 - All AI features use `gemma4:26b`.
 - This repository is public: no API keys, endpoint secrets or real CVs.
-- Configuration comes from environment variables.
+- Configuration comes from environment variables. Copy `.env.example` to `.env` for local work; never commit `.env`.
 
 ## Git workflow
 
@@ -90,4 +91,5 @@ Never push directly to `main` and never force-push. Merge `dev` into `main` only
 - Accepted CV files: PDF and TXT, up to 5 MB. No OCR, no DOCX.
 - Authentication is in scope: JWT with Applicant and Recruiter roles.
 - One recruiter owns one company.
+- Approved infrastructure: MongoDB, RabbitMQ for AI tasks, WebSocket status updates, email as an optional phase 5 item.
 - Full list: section E of [docs/features.md](docs/features.md).
