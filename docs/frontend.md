@@ -27,7 +27,7 @@ npm run build
 
 ```
 src/app/
-  core/        auth service, token storage, interceptors, guards, API models
+  core/        auth service, interceptors, guards, realtime service, watch-resource, API models
   shared/      status view, score badge, match chip, file upload, empty state
   layouts/     public-layout, applicant-layout, recruiter-layout
   public/      home, job-list, job-detail, company-detail, login, register
@@ -35,7 +35,16 @@ src/app/
   recruiter/   overview, company, jobs, applications, evaluation, comparison, graph
 ```
 
-Each area is lazy-loaded through its own routes file.
+All routes are in `app.routes.ts`.
+
+## Current state
+
+Phase 1 is built with plain HTML and **no styling**. Elements carry class names (`dashboard`, `sidebar`, `field`, `field-error`, `status-failed`, `toast`, ...) as hooks for CSS. Components use inline templates; add `styles` or a `styleUrl` to a component, or global rules in `src/styles.scss`.
+
+- Built: `core/` (models, auth, interceptors, guards, realtime, `watchResource`), three layouts, home, login, register, `status-view`, toasts.
+- Every other route shows `PlaceholderPage`. Replace `component` in `app.routes.ts` when the real page exists.
+- `/applicant/dev-tools` and `/recruiter/dev-tools` open the AI connection test with the failure simulator (dev profile only).
+- Routes are loaded eagerly for now.
 
 ## 3. Routes
 
