@@ -22,7 +22,7 @@ export const roleGuard = (role: Role): CanActivateFn => (_route, state) => {
   return auth.user()?.role === role ? true : router.parseUrl(auth.homeUrl());
 };
 
-/** Keeps logged-in users away from login and register. */
+/** Keeps logged-in users away from the landing, login and register pages: they go to their dashboard. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.isLoggedIn() ? inject(Router).parseUrl(auth.homeUrl()) : true;

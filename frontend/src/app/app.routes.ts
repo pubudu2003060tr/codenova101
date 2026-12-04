@@ -33,7 +33,8 @@ export const routes: Routes = [
     path: '',
     component: PublicLayout,
     children: [
-      { path: '', component: Home, pathMatch: 'full' },
+      // The landing page is for visitors; logged-in users go straight to their dashboard.
+      { path: '', component: Home, pathMatch: 'full', canActivate: [guestGuard] },
       { path: 'jobs', loadComponent: () => import('./public/jobs-page').then((m) => m.JobsPage), title: 'Jobs' },
       { path: 'jobs/:id', loadComponent: () => import('./jobs/job-page').then((m) => m.PublicJobPage), title: 'Job details' },
       { path: 'companies', loadComponent: () => import('./public/companies-page').then((m) => m.CompaniesPage), title: 'Companies' },

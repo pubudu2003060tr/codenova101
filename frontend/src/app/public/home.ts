@@ -1,36 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { PublicService } from '../core/api/public.service';
-import { AuthService } from '../core/auth.service';
 import { Company, Job } from '../core/models';
-import { CompanyTile } from '../jobs/company-tile';
 import { JobCard } from '../jobs/job-card';
-import { HowItWorks } from './landing/how-it-works';
 import { LandingHero } from './landing/landing-hero';
+import { Partners } from './landing/partners';
 import { Principles } from './landing/principles';
-import { RecruiterSection } from './landing/recruiter-section';
+import { WhyCodenova } from './landing/why-codenova';
 
 const RECENT_JOBS = 6;
-const COMPANIES_SHOWN = 6;
+/** Partners shown in the marquee. */
+const PARTNERS_SHOWN = 16;
 
 /**
- * The landing page for visitors (Figma: "Public / Home", extended). Recent jobs and hiring companies come from the
- * public API; every section still reads well when nothing is published yet.
+ * The landing page for visitors (Figma: "Public / Home", extended). Logged-in users go to their dashboard instead
+ * (guestGuard). Recent jobs and partner companies come from the public API; every section still reads well when
+ * nothing is published yet.
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, LandingHero, HowItWorks, RecruiterSection, Principles, JobCard, CompanyTile],
+  imports: [RouterLink, LandingHero, Partners, WhyCodenova, Principles, JobCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-landing-hero [dashboardUrl]="auth.isLoggedIn() ? auth.homeUrl() : null" />
+    <app-landing-hero />
 
-    <ul class="highlights" aria-label="Highlights">
-      @for (h of highlights(); track h.label) {
-        <li><strong>{{ h.value }}</strong><span>{{ h.label }}</span></li>
-      }
-    </ul>
+    <app-partners class="partners" [companies]="companies() ?? []" aria-labelledby="partners-title" />
 
     <section class="block" aria-labelledby="jobs-title">
       <div class="section-head">
@@ -58,7 +54,7 @@ const COMPANIES_SHOWN = 6;
               <h3>{{ result.failed ? 'Jobs could not be loaded right now' : 'New roles are on their way' }}</h3>
               <p>{{ result.failed ? 'Please try again in a moment.' : 'Companies are setting up their first openings. You do not have to wait: paste any job description you found elsewhere and see how ready you are.' }}</p>
               <div class="no-jobs-actions">
-                <a class="btn btn-primary" [routerLink]="auth.isLoggedIn() ? '/applicant/analyses/new' : '/applicant/register'">Check my CV against a job</a>
+                <a class="btn btn-primary" routerLink="/applicant/register">Check my CV against a job</a>
                 <a class="btn" routerLink="/recruiter/register">Post the first job</a>
               </div>
             </div>
@@ -71,39 +67,16 @@ const COMPANIES_SHOWN = 6;
       }
     </section>
 
-    <app-how-it-works class="block" aria-labelledby="seekers-title" />
-
-    <app-recruiter-section id="recruiters" aria-labelledby="recruiters-title" />
-
-    @if (companies()?.length) {
-      <section class="block" aria-labelledby="companies-title">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Hiring now</span>
-            <h2 id="companies-title">Companies on codenova</h2>
-          </div>
-          <a class="btn" routerLink="/companies">All companies <span class="icon" aria-hidden="true">arrow_forward</span></a>
-        </div>
-        <div class="grid companies">
-          @for (company of companies(); track company.id) {
-            <app-company-tile [company]="company" />
-          }
-        </div>
-      </section>
-    }
+    <app-why-codenova id="why" aria-labelledby="why-title" />
 
     <app-principles class="block" aria-labelledby="principles-title" />
 
     <section class="cta" aria-labelledby="cta-title">
-      <h2 id="cta-title">{{ auth.isLoggedIn() ? 'Pick up where you left off' : 'Your next role starts with knowing your gaps' }}</h2>
+      <h2 id="cta-title">Your next role starts with knowing your gaps</h2>
       <p>Free for job seekers. Set up a company in minutes.</p>
       <div class="cta-actions">
-        @if (auth.isLoggedIn()) {
-          <a class="btn btn-light" [routerLink]="auth.homeUrl()">Go to my dashboard</a>
-        } @else {
-          <a class="btn btn-light" routerLink="/applicant/register">Create a free account</a>
-          <a class="btn btn-outline-light" routerLink="/applicant/login">Log in</a>
-        }
+        <a class="btn btn-light" routerLink="/applicant/register">Create a free account</a>
+        <a class="btn btn-outline-light" routerLink="/applicant/login">Log in</a>
       </div>
     </section>
   `,
@@ -111,15 +84,10 @@ const COMPANIES_SHOWN = 6;
     :host { display: flex; flex-direction: column; gap: 72px; }
     .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
     .block { display: flex; flex-direction: column; gap: 20px; }
-    app-how-it-works.block { display: grid; }
+    .partners { margin-top: -24px; }
     .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
     .section-head h2 { margin: 6px 0 0; font-size: clamp(26px, 3vw, 32px); letter-spacing: -0.01em; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-    .grid.companies { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-    .highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: -36px 0 0; padding: 0; list-style: none; }
-    .highlights li { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; border-radius: var(--radius-card); background: var(--white); }
-    .highlights strong { font-size: 28px; font-weight: 700; color: var(--accent); }
-    .highlights span { color: var(--muted); font-size: 14px; }
     .no-jobs { display: flex; gap: 32px; align-items: center; padding: 36px; border: 1px dashed var(--accent-mid); border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--white) 0%, var(--accent-soft) 100%); }
     .no-jobs-art { display: flex; align-items: center; justify-content: center; width: 120px; height: 120px; flex-shrink: 0; border-radius: 36px; background: var(--white); box-shadow: 0 12px 30px rgb(74 102 232 / 0.15); }
     .no-jobs-art .icon { color: var(--accent); font-size: 56px; }
@@ -137,14 +105,13 @@ const COMPANIES_SHOWN = 6;
     .btn-outline-light:hover { background: rgb(255 255 255 / 0.12); border-color: var(--white); color: var(--white); }
     @media (max-width: 900px) {
       :host { gap: 48px; }
-      .highlights { grid-template-columns: 1fr 1fr; margin-top: 0; }
+      .partners { margin-top: 0; }
       .no-jobs { flex-direction: column; text-align: center; padding: 28px 20px; }
       .no-jobs-actions { justify-content: center; }
     }
   `,
 })
 export class Home {
-  readonly auth = inject(AuthService);
   private readonly api = inject(PublicService);
 
   readonly jobs = toSignal(
@@ -154,26 +121,11 @@ export class Home {
     ),
   );
 
+  /** Companies with open roles first, then the rest. */
   readonly companies = toSignal(
     this.api.companies().pipe(
-      map((list) => list.filter((c) => (c.openJobs ?? 0) > 0).slice(0, COMPANIES_SHOWN)),
+      map((list) => [...list].sort((a, b) => (b.openJobs ?? 0) - (a.openJobs ?? 0)).slice(0, PARTNERS_SHOWN)),
       catchError(() => of<Company[]>([])),
     ),
   );
-
-  /** Live counts once there is something to count; otherwise what the platform offers. */
-  readonly highlights = computed(() => {
-    const total = this.jobs()?.total ?? 0;
-    const companies = this.companies()?.length ?? 0;
-    const live = total > 0
-      ? [
-          { value: String(total), label: total === 1 ? 'open job' : 'open jobs' },
-          { value: String(companies), label: companies === 1 ? 'company hiring' : 'companies hiring' },
-        ]
-      : [
-          { value: '3', label: 'steps from CV to roadmap' },
-          { value: '10', label: 'CVs evaluated at once' },
-        ];
-    return [...live, { value: '4–26', label: 'week learning plans' }, { value: '5', label: 'candidates compared side by side' }];
-  });
 }

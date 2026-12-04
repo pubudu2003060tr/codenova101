@@ -39,6 +39,19 @@ export class AuthService {
       .pipe(tap((user) => this.setUser(user)));
   }
 
+  /**
+   * Reloads the user from the server (GET /me) when a session is stored, so a changed profile shows and an expired
+   * token logs out at once (the error interceptor handles 401). Other errors keep the stored user quietly.
+   */
+  refreshUser(): void {
+    if (!this.token()) {
+      return;
+    }
+    this.http
+      .get<User>('/api/me', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .subscribe({ next: (user) => this.setUser(user), error: () => undefined });
+  }
+
   /** Clears the session. Safe to call more than once. */
   logout(redirect = true): void {
     const role = this.user()?.role;
