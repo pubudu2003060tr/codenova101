@@ -331,3 +331,14 @@ fieldset {
     pointer-events: none;
   }
 }
+
+// Phones: smaller headings so long titles do not overflow.
+@media (max-width: 640px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+}

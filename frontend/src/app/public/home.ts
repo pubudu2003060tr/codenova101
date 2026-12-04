@@ -83,7 +83,7 @@ const RECENT_JOBS = 6;
     .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
     .block { display: flex; flex-direction: column; gap: 20px; }
     .partners { margin-top: -24px; }
-    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
     .section-head h2 { margin: 6px 0 0; font-size: clamp(26px, 3vw, 32px); letter-spacing: -0.01em; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
     .no-jobs { display: flex; gap: 32px; align-items: center; padding: 36px; border: 1px dashed var(--accent-mid); border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--white) 0%, var(--accent-soft) 100%); }

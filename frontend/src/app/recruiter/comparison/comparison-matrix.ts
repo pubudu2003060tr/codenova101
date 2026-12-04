@@ -49,6 +49,10 @@ import { MatchChip } from '../../shared/chip';
     thead th small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 500; }
     thead th.recommended { color: var(--accent); }
     th.req { width: 340px; min-width: 220px; font-size: 14px; font-weight: 600; }
+    @media (max-width: 760px) {
+      th.req { position: sticky; left: 0; z-index: 1; min-width: 150px; background: var(--white); box-shadow: 1px 0 0 var(--line); }
+      thead th { min-width: 150px; }
+    }
     .importance { font-weight: 600; }
     td { cursor: default; }
   `,

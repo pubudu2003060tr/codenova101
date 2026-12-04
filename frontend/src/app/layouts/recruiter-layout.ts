@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Brand } from '../shared/brand';
 import { currentUrl } from '../shared/current-url';
+import { sidebarDrawer } from '../shared/sidebar-drawer';
 import { UserMenu } from '../shared/user-menu';
 
 /** Pages that work on one job. The sidebar opens the job list with `?pick=<section>` so the user picks a job first. */
@@ -12,8 +13,8 @@ type JobSection = 'applications' | 'candidates' | 'comparison' | 'graph';
   selector: 'app-recruiter-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Brand, UserMenu],
   template: `
-    <div class="dashboard">
-      <aside class="sidebar">
+    <div class="dashboard" [class.nav-open]="drawer.open()">
+      <aside id="sidebar" class="sidebar">
         <app-brand />
         <nav aria-label="Recruiter">
           <p class="nav-section">Hiring</p>
@@ -51,8 +52,21 @@ type JobSection = 'applications' | 'candidates' | 'comparison' | 'graph';
           </button>
         </nav>
       </aside>
+      <div class="sidebar-backdrop" aria-hidden="true" (click)="drawer.close()"></div>
       <div class="dashboard-body">
-        <header class="dashboard-header"><app-user-menu /></header>
+        <header class="dashboard-header">
+          <button
+            type="button"
+            class="menu-button btn-ghost"
+            (click)="drawer.toggle()"
+            [attr.aria-expanded]="drawer.open()"
+            aria-controls="sidebar"
+            aria-label="Menu"
+          >
+            <span class="icon" aria-hidden="true">{{ drawer.open() ? 'close' : 'menu' }}</span>
+          </button>
+          <app-user-menu />
+        </header>
         <main class="dashboard-main"><router-outlet /></main>
       </div>
     </div>
@@ -61,6 +75,8 @@ type JobSection = 'applications' | 'candidates' | 'comparison' | 'graph';
 export class RecruiterLayout {
   readonly auth = inject(AuthService);
   private readonly url = currentUrl();
+  /** On small screens the sidebar is a drawer opened from the menu button. */
+  readonly drawer = sidebarDrawer(this.url);
 
   /** Which jobs-related item is active: a per-job page or picker highlights its section, other job pages "Jobs". */
   readonly activeSection = computed<JobSection | 'jobs' | null>(() => {

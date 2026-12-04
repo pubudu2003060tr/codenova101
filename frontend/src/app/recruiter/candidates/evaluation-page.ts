@@ -133,6 +133,9 @@ import { SOURCE_LABELS, candidateName, pointsToVerify } from '../recruiter-label
       .insights { grid-column: 1 / -1; }
       .side-by-side { grid-template-columns: 1fr; }
     }
+    @media (max-width: 560px) {
+      .summary { grid-template-columns: 1fr; }
+    }
   `,
 })
 export class EvaluationPage {

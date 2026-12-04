@@ -49,6 +49,12 @@ import { RouterLink } from '@angular/router';
     small { color: var(--muted); font-size: 12px; font-weight: 500; }
     .end { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .end:empty { display: none; }
+    /* Phones: the trailing items (status, score, date) go under the title so the title keeps its width. */
+    @media (max-width: 560px) {
+      :host { flex-wrap: wrap; gap: 8px 12px; padding: 12px 16px 12px 12px; border-radius: var(--radius-card); }
+      .main { flex-basis: 100%; }
+      .end { flex-wrap: wrap; gap: 8px; padding-left: 64px; }
+    }
   `,
 })
 export class ListRow {

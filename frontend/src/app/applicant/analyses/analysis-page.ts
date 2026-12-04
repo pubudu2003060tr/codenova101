@@ -124,6 +124,9 @@ import { CoverageCard, ScoreBreakdown } from '../../shared/score-cards';
       .insights { grid-column: 1 / -1; }
       .side-by-side { grid-template-columns: 1fr; }
     }
+    @media (max-width: 560px) {
+      .summary { grid-template-columns: 1fr; }
+    }
   `,
 })
 export class AnalysisPage {
