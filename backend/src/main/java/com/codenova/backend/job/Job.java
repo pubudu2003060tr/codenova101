@@ -55,6 +55,11 @@ public class Job {
 	/** Increases whenever the job text changes; results built on an older version are outdated. */
 	private int requirementsVersion;
 
+	/** Related skill requirements for the knowledge graph (company jobs only). Optional: empty when not built. */
+	private List<SkillRelation> skillRelations = new ArrayList<>();
+	/** The requirements version the relations were built for (or are being built for); null when never tried. */
+	private Integer skillRelationsVersion;
+
 	private Instant createdAt;
 	private Instant updatedAt;
 }

@@ -143,7 +143,7 @@ flowchart LR
 
 | Part | Technology |
 |---|---|
-| Frontend | Angular 20 (standalone components, signals), Cytoscape.js |
+| Frontend | Angular 20 (standalone components, signals), custom components on shared design tokens, Cytoscape.js |
 | Backend | Spring Boot 4.1, Java 21, Spring Security (JWT), Spring Data MongoDB, Spring AMQP, STOMP over WebSocket, Apache PDFBox |
 | Data | MongoDB 7 |
 | Queue | RabbitMQ |
@@ -207,6 +207,7 @@ flowchart TD
 | Insights | Matches and profile summary | Analysis or evaluation |
 | Roadmap | Gaps, existing skills, timeframe | Request |
 | Comparison explanation | Matrix and scores, no full CVs | Comparison |
+| Skill relations | Skill names of the job | Job version |
 | Search filters | Recruiter question | Search |
 
 Results remember the job version they were built with. When a recruiter edits a job, older results are marked outdated and can be rerun.
@@ -255,6 +256,7 @@ Built by code from validated data on each request; no graph database.
 - A job node; skill and qualification nodes from its requirements (`REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`).
 - Candidate nodes from evaluations, with `HAS_DEMONSTRATED_SKILL` and `HAS_QUALIFICATION` edges for matched and partly matched requirements, plus their other skills.
 - Domain nodes with `BELONGS_TO_DOMAIN` edges.
+- `RELATED_TO` edges between related job skills (for example Java and Spring Boot), each with a short reason. They come from one model call per job version, made in the background after the requirements are extracted, and only link skills of that job. This call is optional: if it fails, the graph is drawn without these edges.
 - Skill names are normalised so one skill is one node. Each skill is `COVERED`, `MISSING` or `EXTRA`.
 
 ## Security and privacy
@@ -276,7 +278,7 @@ Built by code from validated data on each request; no graph database.
 - One model with no fallback. When it is unavailable, AI features fail with a clear message and must be retried.
 - The model can misread a CV or a job. Evidence quotes are checked against the CV text, but a correct quote can still be classified too generously or too strictly. Results are advisory; decisions stay with people.
 - Matching works best on English documents.
-- The graph has no `RELATED_TO` edges between similar skills (cut from scope).
+- Related-skill edges link only skills the job asks for, not a candidate's other skills, and they are suggestions from the model.
 - One recruiter owns one company; there are no team accounts.
 - No password reset or email verification.
 - Email is optional: when the mail server is down, the failure is logged and nothing else is affected.

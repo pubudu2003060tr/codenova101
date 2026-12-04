@@ -15,6 +15,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <li><span class="dot domain"></span>Domain</li>
     </ul>
     <p>Dashed line = preferred skill or partial match</p>
+    <p><span class="related" aria-hidden="true"></span>Grey dashed line = related skills (suggested by AI)</p>
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: var(--radius-card); background: var(--white); }
@@ -29,6 +30,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .extra { background: var(--canvas); border: 1px solid var(--line); }
     .domain { background: var(--white); border: 1px solid var(--line); }
     p { margin: 0; color: var(--muted); font-size: 12px; }
+    .related { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 1.5px dashed var(--muted); }
   `,
 })
 export class GraphLegend {}

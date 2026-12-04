@@ -7,7 +7,7 @@ Angular 20 application in `frontend/`. The backend contract is [api.md](api.md);
 | Item | Choice |
 |---|---|
 | Framework | Angular 20, standalone components, SCSS |
-| UI | Angular Material |
+| UI | Custom components and design tokens (`src/styles/`), built from the Figma designs; no component library |
 | Graph | Cytoscape.js |
 | HTTP | `HttpClient` with functional interceptors |
 | Real time | `@stomp/rx-stomp` (STOMP over WebSocket) |

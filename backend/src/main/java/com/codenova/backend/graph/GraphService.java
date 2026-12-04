@@ -15,6 +15,7 @@ import com.codenova.backend.job.JobEnums.Importance;
 import com.codenova.backend.job.JobEnums.RequirementCategory;
 import com.codenova.backend.job.RecruiterJobService;
 import com.codenova.backend.job.Requirement;
+import com.codenova.backend.job.SkillRelation;
 import com.codenova.backend.matching.Match;
 import com.codenova.backend.matching.Match.MatchStatus;
 import java.util.ArrayList;
@@ -30,8 +31,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * Builds the skill knowledge graph of a job from validated data, by code and on each request. No graph database and
- * no model call: requirements give the job's skills and qualifications, evaluations give what each candidate
- * demonstrated (matched requirements with evidence, plus other verified profile skills).
+ * no model call here: requirements give the job's skills and qualifications, stored skill relations give RELATED_TO
+ * edges, evaluations give what each candidate demonstrated (matched requirements with evidence, plus other verified
+ * profile skills).
  */
 @Service
 @RequiredArgsConstructor
@@ -42,9 +44,12 @@ public class GraphService {
 
 	private final RecruiterJobService jobs;
 	private final EvaluationService evaluations;
+	private final SkillRelationsService relations;
 
 	public SkillGraph build(AuthUser caller, String jobId, List<String> evaluationIds) {
 		Job job = jobs.findOwn(caller, jobId);
+		// Jobs created before skill relations existed get them now; the page reloads when they are saved.
+		relations.requestIfMissing(job);
 		// Only evaluations built on the job's current requirements fit the requirement nodes.
 		List<Evaluation> current = evaluations.findCompletedForJob(jobId, evaluationIds).stream()
 				.filter(e -> Objects.equals(e.getRequirementsVersion(), job.getRequirementsVersion()))
@@ -73,6 +78,7 @@ public class GraphService {
 			for (Requirement requirement : job.getRequirements()) {
 				addRequirement(requirement);
 			}
+			addSkillRelations();
 			for (Evaluation evaluation : evaluations) {
 				Cv cv = cvs.get(evaluation.getCvId());
 				addCandidate(evaluation, cv == null ? null : cv.getProfile());
@@ -105,6 +111,25 @@ public class GraphService {
 			addEdge(jobNode, id, type, null, null);
 			if (skill) {
 				addDomain(id, r.domain());
+			}
+		}
+
+		/**
+		 * RELATED_TO edges between the job's skills, from the stored relations of the current requirements version.
+		 * Both ends must be skill nodes in this graph; two requirements that normalise to one node are not linked.
+		 */
+		private void addSkillRelations() {
+			if (!Objects.equals(job.getSkillRelationsVersion(), job.getRequirementsVersion())
+					|| job.getSkillRelations() == null) {
+				return;
+			}
+			for (SkillRelation r : job.getSkillRelations()) {
+				String from = nodeByRequirement.get(r.from());
+				String to = nodeByRequirement.get(r.to());
+				if (from != null && to != null && !from.equals(to) && from.startsWith("skill:") && to.startsWith("skill:")
+						&& !edges.containsKey(to + "|" + from + "|" + EdgeType.RELATED_TO)) {
+					addEdge(from, to, EdgeType.RELATED_TO, null, null, r.reason());
+				}
 			}
 		}
 
@@ -162,9 +187,14 @@ public class GraphService {
 		}
 
 		private void addEdge(String source, String target, EdgeType type, String evidence, String strength) {
+			addEdge(source, target, type, evidence, strength, null);
+		}
+
+		private void addEdge(String source, String target, EdgeType type, String evidence, String strength,
+				String reason) {
 			String key = source + "|" + target + "|" + type;
 			if (!edges.containsKey(key)) {
-				edges.put(key, new Edge("e" + (edges.size() + 1), source, target, type, evidence, strength));
+				edges.put(key, new Edge("e" + (edges.size() + 1), source, target, type, evidence, strength, reason));
 			}
 		}
 
