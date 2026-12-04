@@ -20,6 +20,8 @@ export default defineConfig({
     channel: process.env.E2E_CHANNEL ?? 'chrome',
     headless: true,
     viewport: { width: 1400, height: 900 },
+    // E2E_SLOWMO=400 waits 400 ms between actions, so a headed run (`--headed`) can be followed by eye.
+    launchOptions: { slowMo: Number(process.env.E2E_SLOWMO ?? 0) },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
