@@ -32,7 +32,19 @@ import { AuthShell } from './auth-shell';
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input id="password" type="password" formControlName="password" autocomplete="current-password" placeholder="••••••••" />
+          <div class="password-field">
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="••••••••" />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+              aria-controls="password"
+            >
+              <span class="icon" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
           @if (form.controls.password.touched && form.controls.password.invalid) {
             <p class="field-error">{{ form.controls.password.errors?.['server'] || 'Enter your password.' }}</p>
           }
@@ -56,6 +68,8 @@ export class Login {
   readonly copy = computed(() => AUTH_COPY[this.role()]);
 
   readonly submitting = signal(false);
+  /** Shows the password as plain text while true (eye button). */
+  readonly showPassword = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
