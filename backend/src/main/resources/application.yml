@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: codenova-backend
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/codenova?directConnection=true}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
