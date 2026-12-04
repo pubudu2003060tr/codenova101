@@ -7,6 +7,8 @@ AI-Powered Recruitment and Career Gap Analysis Platform.
 | Path | Content |
 |---|---|
 | `backend/` | Spring Boot 4.1 (Java 21) REST API |
+| `frontend/` | Angular 20 web application |
+| `docs/` | Requirements, plan, API contract, architecture |
 | `docker-compose.yml` | MongoDB 7 (single-node replica set) |
 
 ## Prerequisites
