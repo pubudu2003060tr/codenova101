@@ -133,9 +133,13 @@ npm install
 npm test            # all tests; the @ai test uses the real model
 npm run test:fast   # skip the @ai test
 npm run report      # open the HTML report
+npm run test:headed # the same tests in a visible browser (E2E_SLOWMO=400 slows them down)
+npm run tour        # a visible demo of every scenario at human speed (uses the real model, about 15 minutes)
 ```
 
 They cover the public site, login and sign-up return links, the applicant and recruiter workspaces, the knowledge graph and AI failure handling (workflow 5). Failure cases such as a closed job or a server error are simulated in the browser, so they do not change data. Each run creates one new test applicant and one 4-week roadmap for Nimal.
+
+The tour (`e2e/tour`) signs up `tour.recruiter@demo.test` and `tour.applicant@demo.test` on its first run (later runs log in), then creates a company, a job, a CV, an analysis, a roadmap, an application, two uploaded CVs and a comparison. Each part is recorded as a video in `e2e/test-results-tour`.
 
 ## Architecture
 

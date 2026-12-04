@@ -4,8 +4,10 @@
   "description": "End-to-end browser tests for codenova (Playwright). See README.md.",
   "scripts": {
     "test": "playwright test",
+    "test:headed": "playwright test --headed",
     "test:fast": "playwright test --grep-invert @ai",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "tour": "playwright test -c tour.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"

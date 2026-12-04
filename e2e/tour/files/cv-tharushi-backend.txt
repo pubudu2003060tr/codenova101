@@ -1,0 +1,26 @@
+THARUSHI WICKRAMA
+Backend Developer
+Synthetic CV for the demo tour. This person does not exist.
+
+SUMMARY
+Backend developer with three years of experience building Java and Spring Boot services. Has shipped containerised APIs and enjoys writing tests.
+
+EXPERIENCE
+Backend Developer - Serendib Logistics (2023-02 to present)
+- Built REST APIs with Java 21 and Spring Boot for shipment tracking, used by 15 partner companies.
+- Designed PostgreSQL schemas and added indexes that cut the slowest query from 4 seconds to 300 ms.
+- Packaged services with Docker and ran them with Docker Compose in test environments.
+- Wrote unit tests with JUnit 5 and integration tests with Testcontainers.
+
+Junior Software Engineer - Kandy Tech Hub (2022-01 to 2023-01)
+- Added endpoints to a Spring Boot inventory service and fixed production bugs.
+- Wrote SQL reports for the finance team.
+
+EDUCATION
+BSc in Computer Science - University of Peradeniya, 2021
+
+SKILLS
+Java, Spring Boot, PostgreSQL, Docker, Docker Compose, JUnit 5, Testcontainers, Git, REST APIs
+
+PROJECTS
+Parcel Notifier - A Spring Boot service that sends delivery updates by email, with a Docker setup and GitHub Actions build.
