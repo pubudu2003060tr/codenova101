@@ -9,28 +9,33 @@ import { ApiError } from '../core/models';
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <h1>Log in</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="field-error">{{ form.controls.email.errors?.['server'] || 'Enter a valid email address.' }}</p>
-        }
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" type="password" formControlName="password" autocomplete="current-password" />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">{{ form.controls.password.errors?.['server'] || 'Enter your password.' }}</p>
-        }
-      </div>
-      @if (errorMessage()) {
-        <p class="form-error" role="alert">{{ errorMessage() }}</p>
-      }
-      <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Logging in...' : 'Log in' }}</button>
-    </form>
-    <p>No account yet? <a routerLink="/register">Register</a></p>
+    <div class="auth-page">
+      <section class="auth-card">
+        <a routerLink="/" class="wordmark">codenova</a>
+        <h1>Welcome back</h1>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p class="field-error">{{ form.controls.email.errors?.['server'] || 'Enter a valid email address.' }}</p>
+            }
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" formControlName="password" autocomplete="current-password" placeholder="••••••••" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <p class="field-error">{{ form.controls.password.errors?.['server'] || 'Enter your password.' }}</p>
+            }
+          </div>
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">{{ errorMessage() }}</p>
+          }
+          <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Logging in...' : 'Log in' }}</button>
+        </form>
+        <p class="auth-footer">Don't have an account? <a routerLink="/register">Sign up</a></p>
+      </section>
+    </div>
   `,
 })
 export class Login {

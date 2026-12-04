@@ -9,40 +9,45 @@ import { ApiError, Role } from '../core/models';
   selector: 'app-register',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <h1>Create an account</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <fieldset class="field">
-        <legend>I am</legend>
-        <label><input type="radio" formControlName="role" value="APPLICANT" /> looking for a job</label>
-        <label><input type="radio" formControlName="role" value="RECRUITER" /> hiring</label>
-      </fieldset>
-      <div class="field">
-        <label for="name">Full name</label>
-        <input id="name" type="text" formControlName="name" autocomplete="name" />
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-          <p class="field-error">{{ form.controls.name.errors?.['server'] || 'Enter your name.' }}</p>
-        }
-      </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="field-error">{{ form.controls.email.errors?.['server'] || 'Enter a valid email address.' }}</p>
-        }
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">{{ form.controls.password.errors?.['server'] || 'Use at least 8 characters.' }}</p>
-        }
-      </div>
-      @if (errorMessage()) {
-        <p class="form-error" role="alert">{{ errorMessage() }}</p>
-      }
-      <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Creating account...' : 'Create account' }}</button>
-    </form>
-    <p>Already registered? <a routerLink="/login">Log in</a></p>
+    <div class="auth-page">
+      <section class="auth-card">
+        <a routerLink="/" class="wordmark">codenova</a>
+        <h1>Create your account</h1>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <fieldset class="pill-choice">
+            <legend class="visually-hidden">Account type</legend>
+            <label><input type="radio" formControlName="role" value="APPLICANT" /> Applicant</label>
+            <label><input type="radio" formControlName="role" value="RECRUITER" /> Recruiter</label>
+          </fieldset>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" formControlName="name" autocomplete="name" placeholder="Alex Perera" />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p class="field-error">{{ form.controls.name.errors?.['server'] || 'Enter your name.' }}</p>
+            }
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p class="field-error">{{ form.controls.email.errors?.['server'] || 'Enter a valid email address.' }}</p>
+            }
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <p class="field-error">{{ form.controls.password.errors?.['server'] || 'Use at least 8 characters.' }}</p>
+            }
+          </div>
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">{{ errorMessage() }}</p>
+          }
+          <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Creating account...' : 'Sign up' }}</button>
+        </form>
+        <p class="auth-footer">Already have an account? <a routerLink="/login">Log in</a></p>
+      </section>
+    </div>
   `,
 })
 export class Register {
