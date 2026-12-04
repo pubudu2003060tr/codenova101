@@ -1,6 +1,6 @@
 spring:
   application:
-    name: codenova-backend
+    name: backend
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/codenova?directConnection=true}
 
