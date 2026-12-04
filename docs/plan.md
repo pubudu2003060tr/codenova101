@@ -16,8 +16,10 @@ Rule: when a phase passes its end time, cut its "cut first" items and move on.
 
 ## Phase 0: Scope
 
-- Review [features.md](features.md); remove what is not wanted.
-- Agree on [api.md](api.md). After this, contract changes are announced to the other developer.
+Done.
+
+- [features.md](features.md) is approved as written.
+- [api.md](api.md) is the contract. The endpoints built in phase 1 (auth, profile, development tools, real-time events) match it. A later change to the contract is announced to the other developer and updated in the file in the same commit.
 
 ## Phase 1: Foundation
 
