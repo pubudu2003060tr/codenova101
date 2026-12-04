@@ -45,7 +45,7 @@ Phase 1 is built with plain HTML and **no styling**. Elements carry class names 
 - Every other route shows `PlaceholderPage`. Replace `component` in `app.routes.ts` when the real page exists.
 - `/applicant/dev-tools` and `/recruiter/dev-tools` open the AI connection test with the failure simulator (dev profile only).
 - Routes are loaded eagerly for now.
-- The Phase 2 backend (CVs, analyses, roadmaps) is ready; see the Applicant section of `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages must show the `PENDING` and `PROCESSING` states.
+- The Phase 2 backend (CVs, analyses, roadmaps) and the Phase 3 backend (company, jobs, candidates, comparison, graph) are ready; see the Applicant and Recruiter sections of `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages must show the `PENDING` and `PROCESSING` states.
 
 ## 3. Routes
 
