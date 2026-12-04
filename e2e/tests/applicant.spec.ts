@@ -28,6 +28,24 @@ test.describe('Applicant workspace (Nimal)', () => {
     await expect(page.locator('.disclaimer').first()).toBeVisible();
   });
 
+  test('roadmap map: a skill opens its details and can be marked as learned', async ({ page }) => {
+    await page.goto('/applicant/roadmaps');
+    await page.getByText('12-week roadmap').first().click();
+    await expect(page.getByText(/^0 of \d+ skills learned$/)).toBeVisible();
+
+    const skill = page.locator('app-roadmap-skill-card').first();
+    const name = (await skill.locator('strong').textContent())!.trim();
+    await skill.click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('heading', { name })).toBeVisible();
+    await panel.getByRole('button', { name: 'Mark as learned' }).click();
+    await expect(page.getByText(/^1 of \d+ skills learned$/)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(skill.getByRole('img', { name: 'Learned' })).toBeVisible();
+  });
+
   test('My applications lists the applications with their status', async ({ page }) => {
     await page.goto('/applicant/applications');
     await expect(page.getByText(/Backend Engineer \(Java\)/).first()).toBeVisible();

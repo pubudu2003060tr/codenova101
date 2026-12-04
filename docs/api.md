@@ -249,7 +249,15 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
   "milestones": [
     {
       "title": "Docker fundamentals", "startWeek": 1, "endWeek": 3,
-      "requirementIds": ["R4"], "topics": ["Images and containers", "Docker Compose"],
+      "summary": "Package a Spring Boot service as a container and run it with its database.",
+      "requirementIds": ["R4"], "topics": ["Dockerfiles", "Docker Compose", "Volumes"],
+      "skills": [
+        {
+          "name": "Dockerfiles", "why": "The job ships every service as a container.", "kind": "CORE",
+          "subtopics": ["FROM and image layers", "Multi-stage builds", "COPY and .dockerignore", "Health checks"],
+          "practice": "Write a multi-stage Dockerfile for an existing Spring Boot API"
+        }
+      ],
       "prerequisites": ["Basic Linux commands"],
       "exercises": ["Containerise an existing API"],
       "outcomes": ["Can write a Dockerfile for a Java service"],
@@ -268,6 +276,8 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
   "disclaimer": "This roadmap supports your learning. It does not guarantee employment."
 }
 ```
+
+The backend checks the detail of every roadmap: about one milestone every 2 to 3 weeks (at least `ceil(weeks / 3)`, at most 8 required and 12 allowed), 3 to 6 skills per milestone, 4 to 8 subtopics per skill, and `estimatedHours` that fit the weeks at the given hours per week. `topics` repeats the skill names. Roadmaps made before skills existed have `summary`, `skills` and `estimatedHours` as `null` and only `topics`.
 
 ### Applications
 

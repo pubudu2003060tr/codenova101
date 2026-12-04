@@ -7,17 +7,16 @@ import { RoadmapService } from '../../core/api/roadmap.service';
 import { liveResource } from '../../core/live-resource';
 import { Roadmap } from '../../core/models';
 import { StatusView } from '../../shared/status-view';
-import { MilestoneCard } from './milestone-card';
-import { ProjectCard } from './project-card';
 import { RoadmapForm } from './roadmap-form';
+import { RoadmapMap } from './roadmap-map';
 
 /**
- * Upskilling roadmap (Figma: "Applicant / Roadmap"): milestones on a week timeline, objectives, portfolio projects
- * and the disclaimer. "New roadmap" opens the form to generate another timeframe for the same analysis.
+ * Upskilling roadmap: a map from start to finish with each milestone, its skills and their subtopics, the portfolio
+ * projects and the disclaimer. "New roadmap" opens the form to generate another timeframe for the same analysis.
  */
 @Component({
   selector: 'app-roadmap-page',
-  imports: [RouterLink, StatusView, MilestoneCard, ProjectCard, RoadmapForm],
+  imports: [RouterLink, StatusView, RoadmapForm, RoadmapMap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (roadmap.loadError(); as error) {
@@ -51,29 +50,8 @@ import { RoadmapForm } from './roadmap-form';
         pendingText="Waiting to start. This page updates by itself."
         (retry)="retry(r.id)"
       >
-        <div class="layout">
-          <section class="timeline" aria-label="Milestones">
-            @for (milestone of r.milestones; track $index) {
-              <app-milestone-card [milestone]="milestone" [totalWeeks]="r.weeks" />
-            }
-          </section>
-          <aside class="side">
-            @if (r.objectives.length) {
-              <section class="card objectives">
-                <h3>Objectives</h3>
-                <ul>
-                  @for (objective of r.objectives; track $index) {
-                    <li>{{ objective }}</li>
-                  }
-                </ul>
-              </section>
-            }
-            @for (project of r.projects; track $index) {
-              <app-project-card [project]="project" [requirementNames]="requirementNames()" />
-            }
-            <p class="disclaimer">{{ r.disclaimer }}</p>
-          </aside>
-        </div>
+        <app-roadmap-map [roadmap]="r" [requirementNames]="requirementNames()" />
+        <p class="disclaimer">{{ r.disclaimer }}</p>
       </app-status-view>
 
       @if (r.status !== 'COMPLETED') {
@@ -87,12 +65,7 @@ import { RoadmapForm } from './roadmap-form';
     :host { display: flex; flex-direction: column; gap: 20px; }
     app-status-view { display: contents; }
     .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-    .timeline, .side { display: flex; flex-direction: column; gap: 12px; }
-    .objectives h3 { margin: 0 0 8px; font-size: 15px; }
-    .objectives ul { margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
     .disclaimer { margin: 0; color: var(--muted); font-size: 12px; }
-    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
   `,
 })
 export class RoadmapPage {
