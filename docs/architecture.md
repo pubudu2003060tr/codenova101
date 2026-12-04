@@ -20,7 +20,7 @@ flowchart LR
 
 | Part | Technology |
 |---|---|
-| Frontend | Angular, Angular Material, Cytoscape.js |
+| Frontend | Angular, custom components on shared design tokens, Cytoscape.js |
 | Backend | Spring Boot 4.1, Java 21, Spring Security (JWT), Spring Data MongoDB, Spring AMQP, Spring WebSocket (STOMP) |
 | Database | MongoDB 7 |
 | Queue | RabbitMQ |
@@ -179,7 +179,7 @@ erDiagram
 |---|---|---|
 | `users` | name, email, passwordHash, role, title, phone, links | unique `email` |
 | `companies` | ownerId, name, logoUrl, description, industry, website, location, contactEmail | unique `ownerId` |
-| `jobs` | companyId, ownerId, source (`COMPANY` or `CUSTOM`), job fields, status, requirements[], requirementsStatus, requirementsVersion, skillRelations[] | `companyId`, `status` |
+| `jobs` | companyId, ownerId, source (`COMPANY` or `CUSTOM`), job fields, status, requirements[], requirementsStatus, requirementsVersion, skillRelations[], skillRelationsVersion | `companyId`, `status` |
 | `cvs` | ownerId, ownerRole, jobId (direct uploads), fileName, contentType, contentHash, file, text, profile, securityFlags[], timelineFlags[], status, error | `ownerId`; unique `ownerId + jobId + contentHash` |
 | `analyses` | applicantId, cvId, jobId, requirementsVersion, matches[], score, insights, status, error | `applicantId`; unique `cvId + jobId` |
 | `roadmaps` | applicantId, analysisId, weeks, hoursPerWeek, content, status, error | `analysisId` |
@@ -210,7 +210,7 @@ Built by code from validated data on each request. No graph database.
 2. Skill and qualification nodes from the job's requirements, with `REQUIRES_*` or `PREFERS_SKILL` edges.
 3. Candidate nodes from evaluations, with `HAS_DEMONSTRATED_SKILL` and `HAS_QUALIFICATION` edges for matched requirements and other profile skills.
 4. Domain nodes and `BELONGS_TO_DOMAIN` edges from the domains the model assigned.
-5. `RELATED_TO` edges from one model call per job, kept only between skills that exist in the graph.
+5. `RELATED_TO` edges from one model call per job version (a `SKILL_RELATIONS` background task queued after requirement extraction), kept only between skill nodes of the job. The call is optional: when it fails, the graph is drawn without these edges.
 6. Skill names are normalised (lower case, trimmed, common aliases) so one skill is one node.
 7. Each skill gets a coverage state: `COVERED`, `MISSING` or `EXTRA`.
 
@@ -237,7 +237,8 @@ Built by code from validated data on each request. No graph database.
 | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` (optional) | Model endpoint |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_ATTEMPTS`, `LLM_CONCURRENCY`, `LLM_FAULT_MODE` | Reliability |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Queue |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | Email (optional) |
+| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Email; locally Mailpit catches it (SMTP 1025, inbox at http://localhost:8025) |
+| `APP_PUBLIC_URL` | Frontend address used in email links |
 | `CORS_ALLOWED_ORIGINS` | Frontend origin for CORS and WebSocket |
 | `SPRING_PROFILES_ACTIVE` | `dev` (default) or `prod` |
 

@@ -15,7 +15,8 @@ import org.springframework.validation.annotation.Validated;
 /** Application settings. A missing or invalid value stops the application at startup. */
 @Validated
 @ConfigurationProperties("app")
-public record AppProperties(@Valid @NotNull Jwt jwt, @Valid @NotNull Llm llm, @Valid @NotNull Cors cors) {
+public record AppProperties(@Valid @NotNull Jwt jwt, @Valid @NotNull Llm llm, @Valid @NotNull Cors cors,
+		@Valid @NotNull Mail mail) {
 
 	public record Jwt(
 			@NotBlank @Size(min = 32, message = "must be at least 32 characters") String secret,
@@ -34,5 +35,9 @@ public record AppProperties(@Valid @NotNull Jwt jwt, @Valid @NotNull Llm llm, @V
 	}
 
 	public record Cors(@NotEmpty List<String> allowedOrigins) {
+	}
+
+	/** @param appUrl the frontend address used in email links */
+	public record Mail(boolean enabled, @NotBlank String from, @NotBlank String appUrl) {
 	}
 }

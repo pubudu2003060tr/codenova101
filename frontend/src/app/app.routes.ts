@@ -1,63 +1,50 @@
-import { Routes } from '@angular/router';
-import { authGuard, guestGuard, roleGuard } from './core/guards';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { Login } from './auth/login';
+import { Register } from './auth/register';
+import { guestGuard, roleGuard } from './core/guards';
 import { ApplicantLayout } from './layouts/applicant-layout';
 import { PublicLayout } from './layouts/public-layout';
 import { RecruiterLayout } from './layouts/recruiter-layout';
 import { Home } from './public/home';
-import { Login } from './public/login';
-import { Register } from './public/register';
-import { DevTools } from './shared/dev-tools';
-import { PlaceholderPage } from './shared/placeholder-page';
 
-// Pages that are not built yet use PlaceholderPage. Replace `component` when the real page exists.
 export const routes: Routes = [
+  // Separate log in and sign up pages per role (Figma: "Auth / ..."). Listed before the role areas, which need login.
+  { path: 'applicant/login', component: Login, canActivate: [guestGuard], data: { role: 'APPLICANT' }, title: 'Applicant log in' },
+  { path: 'applicant/register', component: Register, canActivate: [guestGuard], data: { role: 'APPLICANT' }, title: 'Create applicant account' },
+  { path: 'recruiter/login', component: Login, canActivate: [guestGuard], data: { role: 'RECRUITER' }, title: 'Recruiter log in' },
+  { path: 'recruiter/register', component: Register, canActivate: [guestGuard], data: { role: 'RECRUITER' }, title: 'Create recruiter account' },
+  // Old addresses: /login and /register (with ?role=RECRUITER) open the matching page and keep the query.
+  { path: 'login', redirectTo: ({ queryParams }) => roleRedirect('login', queryParams) },
+  { path: 'register', redirectTo: ({ queryParams }) => roleRedirect('register', queryParams) },
   {
     path: 'applicant',
     component: ApplicantLayout,
     canActivate: [roleGuard('APPLICANT')],
-    children: [
-      { path: '', component: PlaceholderPage, data: { title: 'Overview' } },
-      { path: 'jobs', component: PlaceholderPage, data: { title: 'Find Jobs' } },
-      { path: 'cvs', component: PlaceholderPage, data: { title: 'My CVs' } },
-      { path: 'analyses', component: PlaceholderPage, data: { title: 'Career Gap Analysis' } },
-      { path: 'analyses/new', component: PlaceholderPage, data: { title: 'New Analysis' } },
-      { path: 'analyses/:id', component: PlaceholderPage, data: { title: 'Analysis Result' } },
-      { path: 'roadmaps', component: PlaceholderPage, data: { title: 'Learning Roadmaps' } },
-      { path: 'roadmaps/:id', component: PlaceholderPage, data: { title: 'Learning Roadmap' } },
-      { path: 'applications', component: PlaceholderPage, data: { title: 'My Applications' } },
-      { path: 'profile', component: PlaceholderPage, data: { title: 'Profile' } },
-      { path: 'dev-tools', component: DevTools },
-    ],
+    loadChildren: () => import('./applicant/applicant.routes').then((m) => m.applicantRoutes),
   },
   {
     path: 'recruiter',
     component: RecruiterLayout,
     canActivate: [roleGuard('RECRUITER')],
-    children: [
-      { path: '', component: PlaceholderPage, data: { title: 'Overview' } },
-      { path: 'company', component: PlaceholderPage, data: { title: 'Company Profile' } },
-      { path: 'jobs', component: PlaceholderPage, data: { title: 'Job Vacancies' } },
-      { path: 'jobs/new', component: PlaceholderPage, data: { title: 'New Job' } },
-      { path: 'jobs/:id', component: PlaceholderPage, data: { title: 'Job' } },
-      { path: 'jobs/:id/applications', component: PlaceholderPage, data: { title: 'Applications' } },
-      { path: 'jobs/:id/candidates', component: PlaceholderPage, data: { title: 'Candidate Evaluation' } },
-      { path: 'jobs/:id/comparison', component: PlaceholderPage, data: { title: 'Candidate Comparison' } },
-      { path: 'jobs/:id/graph', component: PlaceholderPage, data: { title: 'Skill Knowledge Graph' } },
-      { path: 'settings', component: PlaceholderPage, data: { title: 'Settings' } },
-      { path: 'dev-tools', component: DevTools },
-    ],
+    loadChildren: () => import('./recruiter/recruiter.routes').then((m) => m.recruiterRoutes),
   },
   {
     path: '',
     component: PublicLayout,
     children: [
       { path: '', component: Home, pathMatch: 'full' },
-      { path: 'jobs', component: PlaceholderPage, data: { title: 'Jobs' } },
-      { path: 'jobs/:id', component: PlaceholderPage, data: { title: 'Job Details' } },
-      { path: 'companies/:id', component: PlaceholderPage, data: { title: 'Company' } },
-      { path: 'login', component: Login, canActivate: [guestGuard] },
-      { path: 'register', component: Register, canActivate: [guestGuard] },
-      { path: '**', component: PlaceholderPage, data: { title: 'Page not found' } },
+      { path: 'jobs', loadComponent: () => import('./public/jobs-page').then((m) => m.JobsPage), title: 'Jobs' },
+      { path: 'jobs/:id', loadComponent: () => import('./jobs/job-page').then((m) => m.PublicJobPage), title: 'Job details' },
+      { path: 'companies', loadComponent: () => import('./public/companies-page').then((m) => m.CompaniesPage), title: 'Companies' },
+      { path: 'companies/:id', loadComponent: () => import('./public/company-page').then((m) => m.CompanyPage), title: 'Company' },
+      { path: '**', loadComponent: () => import('./public/not-found').then((m) => m.NotFound), title: 'Page not found' },
     ],
   },
 ];
+
+function roleRedirect(page: 'login' | 'register', queryParams: Record<string, string>) {
+  const { role, ...rest } = queryParams;
+  const area = role === 'RECRUITER' ? 'recruiter' : 'applicant';
+  return inject(Router).createUrlTree([`/${area}/${page}`], { queryParams: rest });
+}

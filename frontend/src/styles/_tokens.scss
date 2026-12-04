@@ -1,0 +1,67 @@
+// Design tokens. Every colour, radius, shadow and spacing value in the app comes from here.
+// Values follow the Figma file "codenova101 - Recruitment Platform UI" (variables: accent, ink, muted, line, canvas).
+
+:root {
+  // Brand (Figma: accent, accentSoft, accentMid)
+  --accent: #4a66e8;
+  --accent-hover: #3a55d6;
+  --accent-soft: #eaeefd;
+  --accent-mid: #a9b7f5;
+
+  // Neutrals (Figma: ink, muted, line, canvas, white)
+  --ink: #0e0f1a;
+  --muted: #6e6e78;
+  --line: #e7e7ec;
+  --canvas: #f7f7f8;
+  --white: #ffffff;
+  --gray-300: #cfd0d8;
+  --gray-700: #34353f;
+
+  // Match and state colours (see docs/frontend.md, section 5). Always shown with a label.
+  --success-fg: #15803d;
+  --success-bg: #dcfce7;
+  --success-border: #86efac;
+  --warning-fg: #b45309;
+  --warning-bg: #fef3c7;
+  --warning-border: #fcd34d;
+  --danger-fg: #c0262d;
+  --danger-bg: #fdecec;
+  --danger-border: #f6b8bb;
+  --neutral-fg: #475569;
+  --neutral-bg: #f1f5f9;
+  --neutral-border: #cbd5e1;
+
+  // Surfaces and text
+  --bg: var(--canvas);
+  --surface: var(--white);
+  --border: var(--line);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --focus-ring: 0 0 0 3px rgb(74 102 232 / 0.3);
+
+  // Shape
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-card: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --shadow-lg: 0 10px 30px rgb(14 15 26 / 0.12);
+
+  // Spacing
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  // Type
+  --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  // Layout
+  --sidebar-width: 240px;
+  --content-max: 1200px;
+}

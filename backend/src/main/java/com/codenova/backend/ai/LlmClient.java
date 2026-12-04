@@ -22,6 +22,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -39,7 +40,9 @@ public class LlmClient {
 	private static final int MAX_REPAIR_ECHO = 4000;
 
 	private final AppProperties.Llm config;
-	private final JsonMapper mapper = JsonMapper.builder().build();
+	private final JsonMapper mapper = JsonMapper.builder()
+			.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+			.build();
 	private final RestClient http;
 	private final Semaphore permits;
 	private final boolean faultsAllowed;
@@ -108,8 +111,10 @@ public class LlmClient {
 				message("user", request.user()));
 		List<Map<String, String>> messages = baseMessages;
 		LlmException last = null;
+		int attempts = request.maxAttempts() > 0 ? Math.min(request.maxAttempts(), config.maxAttempts())
+				: config.maxAttempts();
 
-		for (int attempt = 1; attempt <= config.maxAttempts(); attempt++) {
+		for (int attempt = 1; attempt <= attempts; attempt++) {
 			long started = System.nanoTime();
 			String content = null;
 			try {
@@ -131,8 +136,8 @@ public class LlmClient {
 						: baseMessages;
 			}
 			log.warn("LLM {} failed: attempt={}/{} durationMs={} error={} reason={}", request.operation(), attempt,
-					config.maxAttempts(), elapsedMs(started), last.getCode(), last.getMessage());
-			if (attempt < config.maxAttempts()) {
+					attempts, elapsedMs(started), last.getCode(), last.getMessage());
+			if (attempt < attempts) {
 				sleep(2000L * attempt);
 			}
 		}

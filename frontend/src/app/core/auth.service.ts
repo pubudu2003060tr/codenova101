@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { SKIP_ERROR_TOAST } from './http-context';
 import { AuthResponse, Role, User } from './models';
 
 const TOKEN_KEY = 'codenova.token';
@@ -24,18 +25,29 @@ export class AuthService {
     return this.http.post<AuthResponse>('/api/auth/login', data).pipe(tap((r) => this.store(r)));
   }
 
+  /** Loads the current profile (it may have been changed on another device) and stores it. */
+  refreshProfile(): Observable<User> {
+    return this.http
+      .get<User>('/api/me', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .pipe(tap((user) => this.setUser(user)));
+  }
+
   updateProfile(data: { name: string; title: string | null; phone: string | null; links: string[] }): Observable<User> {
-    return this.http.put<User>('/api/me', data).pipe(tap((user) => this.setUser(user)));
+    // The profile form shows the error itself.
+    return this.http
+      .put<User>('/api/me', data, { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .pipe(tap((user) => this.setUser(user)));
   }
 
   /** Clears the session. Safe to call more than once. */
   logout(redirect = true): void {
+    const role = this.user()?.role;
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.token.set(null);
     this.user.set(null);
     if (redirect) {
-      void this.router.navigateByUrl('/login');
+      void this.router.navigateByUrl(role === 'RECRUITER' ? '/recruiter/login' : '/applicant/login');
     }
   }
 

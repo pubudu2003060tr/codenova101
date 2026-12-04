@@ -5,7 +5,8 @@ import { ApiError } from './models';
 export function applyServerErrors(form: FormGroup, error: ApiError): boolean {
   let applied = false;
   for (const [field, message] of Object.entries(error.details ?? {})) {
-    const control = form.get(field);
+    // The backend names list items like `links[0]`; Angular form paths use `links.0`.
+    const control = form.get(field.replace(/\[(\d+)\]/g, '.$1'));
     if (control) {
       control.setErrors({ server: message });
       control.markAsTouched();

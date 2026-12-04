@@ -1,0 +1,24 @@
+AYESHA SILVA
+Backend Engineer
+Synthetic CV for testing. This person does not exist.
+
+SUMMARY
+Backend engineer with four years of experience building Java and Spring Boot services, running them in Docker and deploying them to AWS.
+
+EXPERIENCE
+Backend Engineer - Harbour Logistics (2022-02 to present)
+- Built REST APIs with Java 21 and Spring Boot for a shipment tracking platform.
+- Stored tracking events in MongoDB and reporting data in PostgreSQL.
+- Containerised all services with Docker and deployed them to AWS ECS.
+- Introduced RabbitMQ for asynchronous order processing between services.
+- Wrote unit and integration tests with JUnit 5 and Testcontainers.
+
+Associate Software Engineer - Pixel Works (2020-08 to 2022-01)
+- Developed Spring Boot microservices backed by MySQL.
+- Reviewed pull requests and mentored two interns.
+
+EDUCATION
+BSc in Computer Science - University of Moratuwa, 2020
+
+SKILLS
+Java, Spring Boot, MongoDB, PostgreSQL, MySQL, Docker, AWS, RabbitMQ, JUnit 5, Testcontainers, Git

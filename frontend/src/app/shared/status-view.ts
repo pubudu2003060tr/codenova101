@@ -12,16 +12,19 @@ import { TaskError, TaskStatus } from '../core/models';
   template: `
     @switch (status()) {
       @case ('PENDING') {
-        <p class="status status-pending" role="status">{{ pendingText() }}</p>
+        <p class="status status-pending" role="status"><span class="spinner" aria-hidden="true"></span>{{ pendingText() }}</p>
       }
       @case ('PROCESSING') {
-        <p class="status status-processing" role="status">{{ processingText() }}</p>
+        <p class="status status-processing" role="status"><span class="spinner" aria-hidden="true"></span>{{ processingText() }}</p>
       }
       @case ('FAILED') {
         <div class="status status-failed" role="alert">
-          <p>{{ error()?.message || 'This could not be completed.' }}</p>
+          <div class="status-text">
+            <strong>Failed</strong>
+            <span>{{ error()?.message || 'This could not be completed.' }}</span>
+          </div>
           @if (retryable()) {
-            <button type="button" (click)="retry.emit()" [disabled]="retrying()">
+            <button type="button" class="btn-primary" (click)="retry.emit()" [disabled]="retrying()">
               {{ retrying() ? 'Retrying...' : 'Retry' }}
             </button>
           }

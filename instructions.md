@@ -26,26 +26,26 @@ Read these before starting a task. The scope in [docs/features.md](docs/features
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Approve scope and API contract | Done |
-| 1 | Foundation: auth, AI client, queue, Angular shell | Done (frontend has no styling yet) |
-| 2 | Applicant flow: CV, gap analysis, roadmap | Not started |
-| 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Not started |
-| 4 | Recruitment platform: public site, applications | Not started |
-| 5 | Approved extras | Not started |
-| 6 | Hardening, README, delivery | Not started |
+| 1 | Foundation: auth, AI client, queue, Angular shell | Done |
+| 2 | Applicant flow: CV, gap analysis, roadmap | Done |
+| 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Done |
+| 4 | Recruitment platform: public site, applications | Done |
+| 5 | Approved extras: search, email, interview questions, CV suggestions | Done |
+| 6 | Hardening, README, delivery | Done (merge `dev` into `main` when the team decides) |
 
 Update the status when a phase is merged into `dev`.
 
 ## Mandatory challenge features
 
-- [ ] Applicant and recruiter workspaces
-- [ ] CV and job description ingestion
-- [ ] Side-by-side gap analysis
-- [ ] Upskilling roadmap for a user-chosen timeframe
-- [ ] Skill knowledge graph
-- [ ] Multi-CV evaluation with a recommendation and reasoning
-- [ ] Retries, output validation and graceful failure for model calls
-- [ ] README with setup and architecture / AI flow
-- [ ] Commits from both team members
+- [x] Applicant and recruiter workspaces
+- [x] CV and job description ingestion
+- [x] Side-by-side gap analysis
+- [x] Upskilling roadmap for a user-chosen timeframe
+- [x] Skill knowledge graph
+- [x] Multi-CV evaluation with a recommendation and reasoning
+- [x] Retries, output validation and graceful failure for model calls
+- [x] README with setup and architecture / AI flow
+- [x] Commits from both team members
 
 ## Working rules
 
