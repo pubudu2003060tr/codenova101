@@ -42,7 +42,7 @@ public class Evaluation {
 	private Score score;
 	private List<String> strengths = new ArrayList<>();
 	private List<String> pointsToVerify = new ArrayList<>();
-	/** Filled by the optional interview-questions feature (phase 5). */
+	/** Questions that target the points to verify; generated with the strengths. */
 	private List<String> interviewQuestions = new ArrayList<>();
 	private TaskStatus status;
 	private TaskError error;

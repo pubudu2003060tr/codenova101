@@ -19,6 +19,7 @@ import com.codenova.backend.job.Job;
 import com.codenova.backend.job.JobEnums.JobSource;
 import com.codenova.backend.job.JobEnums.JobStatus;
 import com.codenova.backend.job.RecruiterJobService;
+import com.codenova.backend.notification.EmailNotifier;
 import com.codenova.backend.publicsite.PublicService;
 import com.codenova.backend.realtime.RealtimeNotifier;
 import com.codenova.backend.realtime.StatusEvent;
@@ -52,6 +53,7 @@ public class ApplicationService {
 	private final EvaluationService evaluationService;
 	private final RecruiterJobService recruiterJobs;
 	private final RealtimeNotifier notifier;
+	private final EmailNotifier emails;
 
 	/** Submits the CV to an open job and starts the recruiter's evaluation of it. */
 	public ApplicationResponse apply(AuthUser caller, String jobId, String cvId) {
@@ -84,6 +86,7 @@ public class ApplicationService {
 		application.setEvaluationId(evaluation.getId());
 		notifier.notifyUser(job.getOwnerId(),
 				StatusEvent.of("APPLICATION", application.getId(), Status.SUBMITTED, job.getId(), null));
+		emails.applicationSubmitted(application, job);
 		return toApplicantResponse(application, job, cv);
 	}
 
@@ -131,6 +134,7 @@ public class ApplicationService {
 			application.setUpdatedAt(Instant.now());
 			notifier.notifyUser(application.getApplicantId(),
 					StatusEvent.of("APPLICATION", application.getId(), status, application.getJobId(), null));
+			emails.statusChanged(application, mongo.findById(application.getJobId(), Job.class));
 		}
 		return toRecruiterResponses(List.of(application)).getFirst();
 	}
