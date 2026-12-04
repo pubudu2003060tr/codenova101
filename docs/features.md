@@ -40,14 +40,18 @@ Review list. Tick **Keep** or strike out what should be removed before developme
 | C7 | **Interview questions** | Questions that target each candidate's partial and unverifiable requirements | Small addition to the evaluation | 15 min | Optional, phase 5 |
 | C8 | **CV improvement suggestions** | Suggestions to describe existing experience better; never to add anything untrue | Requested in the brief as optional | 15 min | Optional, phase 5 |
 
-## D. Infrastructure choices to approve
+## D. Infrastructure choices
 
-| # | Item | Proposal | Cost | Recommendation |
+D1-D4 were approved by the team. D5 and D6 were added on request.
+
+| # | Item | Proposal | Cost | Decision |
 |---|---|---|---|---|
-| D1 | **RabbitMQ task queue** | AI work is published to a queue and handled by 2 consumers. Gives controlled concurrency, survives restarts and keeps HTTP requests fast | 25 min, one more container | Keep. If it causes trouble, switch to an in-process thread pool behind the same interface (10 min) |
-| D2 | **Email notifications** | Mail on application submitted and status changed, sent through the queue. Mailpit in Docker catches mail locally | 25 min | Optional, phase 5. The brief says not to prioritise email over mandatory features |
-| D3 | **MongoDB** | Already set up. Extracted profiles and analysis results are nested JSON, which fits documents well | none | Keep |
-| D4 | **Angular Material and Cytoscape.js** | UI components and graph drawing | none | Keep |
+| D1 | **RabbitMQ task queue** | AI work is published to a queue and handled by 2 consumers. Gives controlled concurrency, survives restarts and keeps HTTP requests fast | 25 min, one more container | Approved. If it causes trouble, switch to an in-process thread pool behind the same interface (10 min) |
+| D2 | **Email notifications** | Mail on application submitted and status changed, sent through the queue. Mailpit in Docker catches mail locally | 25 min | Approved as optional, phase 5 |
+| D3 | **MongoDB** | Already set up. Extracted profiles and analysis results are nested JSON, which fits documents well | none | Approved |
+| D4 | **Angular Material and Cytoscape.js** | UI components and graph drawing | none | Approved |
+| D5 | **WebSocket status updates** | The server pushes a small event when a CV, analysis, roadmap, evaluation, comparison or application changes status. The page then reloads that item through REST | 30 min across both sides | Added, phase 1 |
+| D6 | **Environment-based secrets** | `dev` profile reads a git-ignored `.env`; `prod` profile takes variables from the platform and has no defaults. `.env.example` lists every variable | done | Added |
 
 ## E. Simplifications to approve
 
@@ -57,7 +61,7 @@ Review list. Tick **Keep** or strike out what should be removed before developme
 | E2 | A custom job description is stored as a private job | One analysis path for published and custom jobs |
 | E3 | Direct CV uploads attach to a job (a draft job works as a custom description) | No separate evaluation-session entity |
 | E4 | PDF and TXT only; pasted text for custom job descriptions | No DOCX or OCR |
-| E5 | The frontend polls for status every 2-3 seconds | No WebSockets |
+| E5 | WebSocket events only say "this item changed"; data always comes from REST | A missed event cannot show wrong data |
 | E6 | Company logo is a URL | No image upload |
 | E7 | The shield detects injected text by its wording, not by font colour | Hidden text still appears in extracted text, so wording is enough |
 

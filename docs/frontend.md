@@ -10,6 +10,7 @@ Angular 20 application in `frontend/`. The backend contract is [api.md](api.md);
 | UI | Angular Material |
 | Graph | Cytoscape.js |
 | HTTP | `HttpClient` with functional interceptors |
+| Real time | `@stomp/rx-stomp` (STOMP over WebSocket) |
 | State | Services with signals; no state library |
 | Forms | Reactive forms |
 
@@ -20,7 +21,7 @@ npm start        # http://localhost:4200
 npm run build
 ```
 
-`proxy.conf.json` forwards `/api` to `http://localhost:8080`, so services call relative URLs such as `/api/cvs` and no CORS setup is needed in development.
+`proxy.conf.json` forwards `/api` and the WebSocket path `/ws` to `http://localhost:8080`, so the app uses relative URLs and needs no CORS setup in development. The frontend holds no secrets and needs no `.env` file.
 
 ## 2. Folder structure
 
@@ -69,7 +70,8 @@ Recruiter pages for applications, evaluation, comparison and graph work on one s
 | `authInterceptor` | Adds `Authorization: Bearer <token>` to `/api` requests |
 | `errorInterceptor` | On `401`, logs out and opens `/login`. Other errors show `message` from the error body in a snackbar. Field errors from `VALIDATION_ERROR.details` go to the form |
 | `authGuard`, `roleGuard` | Block unauthenticated users and the wrong role; redirect to the user's own dashboard |
-| `pollUntilDone(fn)` | Calls a `GET` every 2.5 s until `status` is `COMPLETED` or `FAILED`; stops when the page is left |
+| `RealtimeService` | Connects to `/ws` after login with the token, subscribes to `/user/queue/updates`, exposes `events$`, reconnects automatically and disconnects on logout |
+| `watchResource(type, id, fetch)` | Fetches the resource, fetches again on each matching event, and completes on `COMPLETED` or `FAILED`. While the socket is down it refreshes every 10 s |
 | API services | One per resource (`CvService`, `AnalysisService`, `JobService`, ...) returning the typed models from `core/models` |
 
 After login, `APPLICANT` goes to `/applicant` and `RECRUITER` to `/recruiter`.
@@ -121,7 +123,7 @@ Always show the label with the colour.
 
 | Phase | Work |
 |---|---|
-| 1 | Core (auth, interceptors, guards), three layouts, login and register, `status-view`, models |
+| 1 | Core (auth, interceptors, guards, realtime service), three layouts, login and register, `status-view`, models |
 | 2 | My CVs, new analysis, analysis result, roadmap |
 | 3 | Company, jobs, candidate evaluation, comparison, graph |
 | 4 | Home, job list and details, company page, applications for both roles |

@@ -21,7 +21,7 @@ Base URL: `http://localhost:8080/api`. JSON unless stated. Dates are ISO-8601 UT
 | 409 | `EMAIL_TAKEN`, `ALREADY_APPLIED`, `DUPLICATE_CV`, `INVALID_STATE`, `NOT_READY` |
 | 500 | `INTERNAL_ERROR` |
 
-**Asynchronous resources:** CVs, job requirements, analyses, roadmaps, evaluations and comparisons are processed in the background. Creating one returns `202` with the resource. Poll its `GET` endpoint every 2-3 seconds until `status` is `COMPLETED` or `FAILED`.
+**Asynchronous resources:** CVs, job requirements, analyses, roadmaps, evaluations and comparisons are processed in the background. Creating one returns `202` with the resource. The server then pushes a status event over WebSocket (see Real-time updates); on each event, fetch the resource again with its `GET` endpoint. `GET` stays the source of truth.
 
 ```json
 { "status": "FAILED", "error": { "code": "AI_UNAVAILABLE", "message": "AI analysis is temporarily unavailable. Please retry." } }
@@ -30,6 +30,22 @@ Base URL: `http://localhost:8080/api`. JSON unless stated. Dates are ISO-8601 UT
 `status`: `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`. Error codes: `AI_UNAVAILABLE`, `AI_INVALID_RESPONSE`, `AI_TIMEOUT`. A failed resource has a `POST .../retry` endpoint that returns `202`.
 
 **Lists:** `?page=0&size=20` returns `{ "items": [], "page": 0, "size": 20, "total": 0 }`.
+
+## Real-time updates
+
+STOMP over WebSocket at `ws://localhost:8080/ws` (through the Angular proxy: `/ws`).
+
+1. Connect with the STOMP header `Authorization: Bearer <token>`. A missing or invalid token is rejected.
+2. Subscribe to `/user/queue/updates`. Each user receives only events for resources they may see.
+3. On an event, fetch the resource with its `GET` endpoint.
+
+```json
+{ "resourceType": "ANALYSIS", "id": "...", "status": "COMPLETED", "jobId": null, "error": null, "at": "2026-12-04T05:40:00Z" }
+```
+
+`resourceType`: `CV`, `JOB_REQUIREMENTS`, `ANALYSIS`, `ROADMAP`, `EVALUATION`, `COMPARISON`, `APPLICATION` (status changed by a recruiter). `jobId` is set for evaluations, comparisons and job requirements.
+
+Events are notifications only and may be missed while disconnected. After connecting or reconnecting, fetch the current page's data once. While disconnected, refresh pending resources every 10 seconds.
 
 ## Shared objects
 
