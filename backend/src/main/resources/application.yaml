@@ -40,7 +40,7 @@ app:
     timeout-seconds: ${LLM_TIMEOUT_SECONDS:120}
     max-attempts: ${LLM_MAX_ATTEMPTS:3}
     concurrency: ${LLM_CONCURRENCY:2}
-    num-ctx: ${LLM_NUM_CTX:8192}
+    num-ctx: ${LLM_NUM_CTX:16384}
     fault-mode: ${LLM_FAULT_MODE:NONE}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

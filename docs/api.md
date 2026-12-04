@@ -29,7 +29,20 @@ Base URL: `http://localhost:8080/api`. JSON unless stated. Dates are ISO-8601 UT
 { "status": "FAILED", "error": { "code": "AI_UNAVAILABLE", "message": "AI analysis is temporarily unavailable. Please retry." } }
 ```
 
-`status`: `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`. Error codes: `AI_UNAVAILABLE`, `AI_INVALID_RESPONSE`, `AI_TIMEOUT`. A failed resource has a `POST .../retry` endpoint that returns `202`.
+`status`: `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`. Task error codes:
+
+| Code | Meaning |
+|---|---|
+| `AI_UNAVAILABLE` | The model could not be reached |
+| `AI_TIMEOUT` | The model did not answer in time |
+| `AI_INVALID_RESPONSE` | The model answered with invalid data three times |
+| `PREREQUISITE_FAILED` | A step it depends on failed (for example the CV profile); the message says which |
+| `QUEUE_UNAVAILABLE` | The task could not be queued |
+| `INTERRUPTED` | The server restarted while it was processing |
+| `NOT_FOUND` | Something it depends on was deleted |
+| `INTERNAL_ERROR` | Unexpected error |
+
+A failed resource has a `POST .../retry` endpoint that returns `202`. Retrying a resource that is not `FAILED` returns `409 INVALID_STATE`.
 
 **Lists:** `?page=0&size=20` returns `{ "items": [], "page": 0, "size": 20, "total": 0 }`.
 
@@ -163,25 +176,35 @@ Any logged-in user. Used to demonstrate AI failure handling.
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/cvs` | `multipart/form-data`, field `file`. `202 Cv` |
-| GET | `/cvs` | Own CVs |
+| GET | `/cvs` | Own CVs, newest first, paginated |
 | GET | `/cvs/{id}` | With `profile` when completed |
 | GET | `/cvs/{id}/file` | Original file |
 | DELETE | `/cvs/{id}` | Deletes the CV, its analyses and roadmaps. `204` |
 | POST | `/cvs/{id}/retry` | `202` |
 
-**Cv:** `{ id, fileName, uploadedAt, status, error, profile, securityFlags, timelineFlags }`
+**Cv:** `{ id, fileName, uploadedAt, status, error, textTruncated, profile, securityFlags, timelineFlags }`
+
+- Accepted files: PDF with a text layer, or TXT; at most 5 MB. Upload errors (`400`): `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`, `EMPTY_DOCUMENT`, `CV_TEXT_NOT_EXTRACTABLE` (for example a scanned PDF).
+- Uploading the same file again returns `409 DUPLICATE_CV` with `details.cvId` set to the existing CV.
+- `textTruncated` is `true` when the text was longer than 20,000 characters and only the start was used.
+- `securityFlags` are filled at upload time (before the profile): `{ type: "PROMPT_INJECTION", excerpt, action: "REMOVED" }`.
+- `timelineFlags`: `{ type: "EMPLOYMENT_GAP" | "OVERLAPPING_ROLES" | "INVALID_DATES", message, from, to }`, computed in code from the profile.
+- `profile.skills[]`: `{ name, domain, evidence }`. Only skills found in the CV text are kept.
 
 ### Gap analyses
 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/analyses` | `{ "cvId": "...", "jobId": "..." }` or `{ "cvId": "...", "customJob": { "title": "...", "description": "..." } }`. `202 Analysis` |
-| GET | `/analyses` | Own analyses, newest first |
+| GET | `/analyses` | Own analyses, newest first, paginated |
 | GET | `/analyses/{id}` | |
 | POST | `/analyses/{id}/retry` | `202` |
 | DELETE | `/analyses/{id}` | `204` |
 
-The same CV and job return the existing completed analysis instead of creating a new one.
+- Give exactly one of `jobId` (a published company job) or `customJob` (`title` up to 150 characters, `description` 50-20,000 characters), else `400 VALIDATION_ERROR`.
+- The same CV and job return the existing analysis with `200` instead of `202`. An outdated analysis (the job changed) is restarted.
+- `matches` appear before `strengths` and the other insight lists; a `COMPLETED` analysis has both.
+- A match with a quote that is not found in the CV becomes `UNVERIFIABLE` (`evidenceVerified: false`).
 
 **Analysis**
 
@@ -207,7 +230,7 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/analyses/{id}/roadmaps` | `{ "weeks": 12, "hoursPerWeek": 8 }` (`weeks` 1-52, `hoursPerWeek` optional). Analysis must be completed, else `409 NOT_READY`. `202 Roadmap` |
-| GET | `/roadmaps` | Own roadmaps |
+| GET | `/roadmaps` | Own roadmaps, newest first, paginated |
 | GET | `/roadmaps/{id}` | |
 | POST | `/roadmaps/{id}/retry` | `202` |
 
@@ -215,7 +238,8 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 
 ```json
 {
-  "id": "...", "analysisId": "...", "status": "COMPLETED", "weeks": 12, "hoursPerWeek": 8,
+  "id": "...", "analysisId": "...", "jobTitle": "Backend Engineer", "status": "COMPLETED", "error": null,
+  "createdAt": "...", "weeks": 12, "hoursPerWeek": 8,
   "objectives": [ "Be able to containerise and deploy a Spring Boot service" ],
   "milestones": [
     {
