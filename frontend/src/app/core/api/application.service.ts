@@ -11,27 +11,32 @@ export class ApplicationService {
 
   /** Applicant: apply with one of their CVs. The apply dialog shows errors (ALREADY_APPLIED, NOT_READY, ...). */
   apply(jobId: string, cvId: string): Observable<Application> {
-    return this.http.post<Application>('/api/applications', { jobId, cvId }, {
-      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
-    });
+    return this.http.post<Application>('/api/applications', { jobId, cvId }, { context: quiet() });
   }
 
-  /** Applicant: own applications, newest first. With `jobId`, only the application to that job (if any). */
-  mine(jobId?: string, size = 50): Observable<Page<Application>> {
-    const params: Record<string, string | number> = { page: 0, size };
+  /**
+   * Applicant: own applications, newest first. With `jobId`, only the application to that job (if any). Callers show
+   * their own error state, so no toast.
+   */
+  mine(jobId?: string, size = 50, page = 0): Observable<Page<Application>> {
+    const params: Record<string, string | number> = { page, size };
     if (jobId) {
       params['jobId'] = jobId;
     }
-    return this.http.get<Page<Application>>('/api/applications', { params });
+    return this.http.get<Page<Application>>('/api/applications', { params, context: quiet() });
   }
 
-  /** Recruiter: applications to one job, newest first. */
+  /** Recruiter: applications to one job, newest first. The page shows its own error state, so no toast. */
   forJob(jobId: string): Observable<RecruiterApplication[]> {
-    return this.http.get<RecruiterApplication[]>(`/api/recruiter/jobs/${jobId}/applications`);
+    return this.http.get<RecruiterApplication[]>(`/api/recruiter/jobs/${jobId}/applications`, { context: quiet() });
   }
 
   /** Recruiter: move an application to another status. */
   setStatus(id: string, status: ApplicationStatus): Observable<RecruiterApplication> {
     return this.http.patch<RecruiterApplication>(`/api/recruiter/applications/${id}/status`, { status });
   }
+}
+
+function quiet(): HttpContext {
+  return new HttpContext().set(SKIP_ERROR_TOAST, true);
 }

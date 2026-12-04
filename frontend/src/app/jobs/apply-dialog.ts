@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { ApplicationService } from '../core/api/application.service';
 import { Application, ApiError, Job } from '../core/models';
 import { CvPicker } from '../shared/cv-picker';
@@ -19,14 +19,17 @@ import { CvPicker } from '../shared/cv-picker';
       </header>
       <p class="muted">{{ job().company?.name }} will see the CV you choose. You can track the status in My applications.</p>
       @if (open()) {
-        <app-cv-picker [(selectedId)]="cvId" />
+        <app-cv-picker [(selectedId)]="cvId" [readyOnly]="true" />
+      }
+      @if (waiting()) {
+        <p class="status status-pending" role="status"><span class="spinner" aria-hidden="true"></span>This CV is still being read. You can send it when it is ready.</p>
       }
       @if (error(); as message) {
         <p class="form-error" role="alert">{{ message }}</p>
       }
       <div class="actions">
         <button type="button" (click)="close()" [disabled]="busy()">Cancel</button>
-        <button type="button" class="btn-primary" (click)="apply()" [disabled]="!cvId() || busy()">
+        <button type="button" class="btn-primary" (click)="apply()" [disabled]="!ready() || busy()">
           {{ busy() ? 'Sending...' : 'Send application' }}
         </button>
       </div>
@@ -59,12 +62,21 @@ export class ApplyDialog {
   readonly open = input(false);
   readonly applied = output<Application | null>();
   readonly closed = output<void>();
+  /** The job stopped accepting applications (JOB_CLOSED or NOT_FOUND). */
+  readonly jobUnavailable = output<void>();
 
   readonly cvId = signal<string | null>(null);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly picker = viewChild(CvPicker);
+  /** Only a CV that finished reading can be sent; the backend would answer NOT_READY. */
+  readonly ready = computed(() => this.picker()?.selected()?.status === 'COMPLETED');
+  readonly waiting = computed(() => {
+    const status = this.picker()?.selected()?.status;
+    return status === 'PENDING' || status === 'PROCESSING';
+  });
 
   constructor() {
     effect(() => {
@@ -86,7 +98,7 @@ export class ApplyDialog {
 
   apply(): void {
     const cvId = this.cvId();
-    if (!cvId || this.busy()) {
+    if (!cvId || !this.ready() || this.busy()) {
       return;
     }
     this.busy.set(true);
@@ -102,6 +114,9 @@ export class ApplyDialog {
           this.applied.emit(null); // The panel reloads the existing application.
         } else if (error.code === 'NOT_READY') {
           this.error.set('This CV is still being read or could not be read. Wait for it to finish or choose another one.');
+        } else if (error.code === 'JOB_CLOSED' || error.code === 'NOT_FOUND') {
+          this.error.set(error.message);
+          this.jobUnavailable.emit();
         } else {
           this.error.set(error.message);
         }

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
 import { applyServerErrors } from '../core/form-errors';
-import { ApiError } from '../core/models';
+import { ApiError, User } from '../core/models';
 import { NotificationService } from '../core/notification.service';
 
 const MAX_LINKS = 5;
@@ -116,11 +117,28 @@ export class ProfilePage {
   });
 
   constructor() {
-    const user = this.auth.user();
-    if (user) {
-      this.form.patchValue({ name: user.name, title: user.title ?? '', phone: user.phone ?? '' });
-      user.links.forEach((link) => this.links.push(this.linkControl(link)));
+    // Show the stored copy at once, then the server's copy unless the user has started editing.
+    this.fill(this.auth.user());
+    this.auth
+      .refreshProfile()
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (user) => {
+          if (this.form.pristine) {
+            this.fill(user);
+          }
+        },
+        error: () => undefined, // The stored copy stays; saving reports any problem.
+      });
+  }
+
+  private fill(user: User | null): void {
+    if (!user) {
+      return;
     }
+    this.form.patchValue({ name: user.name, title: user.title ?? '', phone: user.phone ?? '' });
+    this.links.clear();
+    user.links.forEach((link) => this.links.push(this.linkControl(link)));
   }
 
   addLink(): void {

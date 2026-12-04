@@ -18,9 +18,16 @@ import { JobDetails } from './job-details';
   template: `
     <a class="back" [routerLink]="backLink()"><span class="icon" aria-hidden="true">arrow_back</span>All jobs</a>
     @if (error(); as e) {
-      <app-empty-state icon="work_off" title="This job is not open" [message]="e.code === 'NOT_FOUND' ? 'It may have been closed, its deadline may have passed, or the link is wrong.' : e.message">
-        <a class="btn btn-primary" [routerLink]="backLink()">Browse open jobs</a>
-      </app-empty-state>
+      @if (e.code === 'NOT_FOUND') {
+        <app-empty-state icon="work_off" title="This job is not open" message="It may have been closed, its deadline may have passed, or the link is wrong.">
+          <a class="btn btn-primary" [routerLink]="backLink()">Browse open jobs</a>
+        </app-empty-state>
+      } @else {
+        <div class="status status-failed" role="alert">
+          <div class="status-text"><strong>Could not load the job</strong><span>{{ e.message }}</span></div>
+          <button type="button" class="btn-primary" (click)="load(id())">Try again</button>
+        </div>
+      }
     } @else if (job(); as j) {
       <div class="layout">
         <app-job-details [job]="j" />
@@ -63,8 +70,12 @@ export class PublicJobPage {
 
   /** Route parameter. */
   readonly id = input.required<string>();
-  /** Route data: where "All jobs" goes. */
-  readonly backLink = input('/jobs');
+  /**
+   * Route data: where "All jobs" goes. Router input binding sets this to undefined on routes without the data,
+   * which replaces the input default, so the fallback is applied in `backLink`.
+   */
+  readonly backLinkData = input<string | undefined>(undefined, { alias: 'backLink' });
+  readonly backLink = computed(() => this.backLinkData() ?? '/jobs');
 
   readonly job = signal<Job | null>(null);
   readonly error = signal<ApiError | null>(null);
@@ -73,14 +84,16 @@ export class PublicJobPage {
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => {
-        this.job.set(null);
-        this.error.set(null);
-        this.api.job(id).subscribe({
-          next: (job) => this.job.set(job),
-          error: (error: ApiError) => this.error.set(error),
-        });
-      });
+      untracked(() => this.load(id));
+    });
+  }
+
+  load(id: string): void {
+    this.job.set(null);
+    this.error.set(null);
+    this.api.job(id).subscribe({
+      next: (job) => this.job.set(job),
+      error: (error: ApiError) => this.error.set(error),
     });
   }
 }

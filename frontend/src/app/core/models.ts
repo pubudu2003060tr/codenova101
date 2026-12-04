@@ -264,7 +264,8 @@ export interface RecruiterApplication {
   status: ApplicationStatus;
   appliedAt: string;
   updatedAt: string;
-  applicant: { id: string; name: string; email: string; title: string | null; phone: string | null; links: string[] };
+  /** Null only when the applicant's account no longer exists. */
+  applicant: { id: string; name: string; email: string; title: string | null; phone: string | null; links: string[] } | null;
   cv: { id: string; fileName: string | null };
   evaluationId: string | null;
   evaluationStatus: TaskStatus | null;

@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { filter, merge } from 'rxjs';
 import { ApplicationService } from '../../core/api/application.service';
-import { ApiError, ApplicationStatus, RecruiterApplication } from '../../core/models';
+import { ApiError, ApplicationStatus, RecruiterApplication, StatusEvent } from '../../core/models';
 import { RealtimeService } from '../../core/realtime.service';
 import { EmptyState } from '../../shared/empty-state';
 import { APPLICATION_STATUS_LABELS } from '../../shared/labels';
@@ -52,17 +52,26 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
             </thead>
             <tbody>
               @for (a of list; track a.id) {
+                @let name = a.applicant?.name ?? 'Former applicant';
                 <tr>
                   <td>
-                    <strong>{{ a.applicant.name }}</strong>
-                    <small>{{ a.applicant.title || a.applicant.email }}</small>
-                    @if (a.applicant.links.length || a.applicant.phone) {
+                    <strong>{{ name }}</strong>
+                    @if (a.applicant; as p) {
+                      @if (p.title) { <small>{{ p.title }}</small> }
                       <span class="contact">
-                        <a [href]="'mailto:' + a.applicant.email" [attr.aria-label]="'Email ' + a.applicant.name"><span class="icon" aria-hidden="true">mail</span></a>
-                        @for (link of a.applicant.links; track link) {
+                        <a [href]="'mailto:' + p.email" [attr.aria-label]="'Email ' + p.name"><span class="icon" aria-hidden="true">mail</span>{{ p.email }}</a>
+                        @if (p.phone) {
+                          <a [href]="'tel:' + p.phone" [attr.aria-label]="'Call ' + p.name"><span class="icon" aria-hidden="true">call</span>{{ p.phone }}</a>
+                        }
+                        @for (link of p.links; track link) {
                           <a [href]="link" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Link: ' + link"><span class="icon" aria-hidden="true">link</span></a>
                         }
                       </span>
+                    } @else {
+                      <small>This account no longer exists.</small>
+                    }
+                    @if (a.cv.fileName) {
+                      <small class="file"><span class="icon" aria-hidden="true">description</span>{{ a.cv.fileName }}</small>
                     }
                   </td>
                   <td>{{ a.appliedAt | date: 'd MMM y' }}</td>
@@ -76,8 +85,8 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
                     }
                   </td>
                   <td>
-                    <label class="visually-hidden" [for]="'status-' + a.id">Status of {{ a.applicant.name }}</label>
-                    <select class="status-select" [id]="'status-' + a.id" [disabled]="busyId() === a.id" (change)="setStatus(a, $any($event.target).value)">
+                    <label class="visually-hidden" [for]="'status-' + a.id">Status of {{ name }}</label>
+                    <select #select class="status-select" [id]="'status-' + a.id" [disabled]="busyId() === a.id" (change)="setStatus(a, select)">
                       @if (a.status === 'SUBMITTED') {
                         <option value="SUBMITTED" selected disabled>{{ labels.SUBMITTED }}</option>
                       }
@@ -116,10 +125,11 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
     tbody tr:last-child td { border-bottom: 0; }
     td strong { display: block; font-weight: 600; }
     td small { display: block; color: var(--muted); font-size: 12px; }
-    .contact { display: flex; gap: 6px; margin-top: 4px; }
-    .contact a { color: var(--muted); }
+    .contact { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+    .contact a { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; }
     .contact a:hover { color: var(--accent); }
-    .contact .icon { font-size: 16px; }
+    .contact .icon, .file .icon { font-size: 16px; }
+    .file { display: inline-flex !important; align-items: center; gap: 3px; margin-top: 4px; }
     .status-select { width: auto; min-width: 160px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); font-weight: 600; }
     .spinner { width: 12px; height: 12px; vertical-align: -2px; }
     .note { margin: 0; font-size: 12px; }
@@ -148,7 +158,8 @@ export class RecruiterApplicationsPage {
     });
     // New applications and finished evaluations for this job refresh the table.
     const realtime = inject(RealtimeService);
-    merge(realtime.on('APPLICATION'), realtime.on('EVALUATION').pipe(filter((e) => e.jobId === this.id())), realtime.connected$)
+    const forThisJob = filter((e: StatusEvent) => e.jobId === this.id());
+    merge(realtime.on('APPLICATION').pipe(forThisJob), realtime.on('EVALUATION').pipe(forThisJob), realtime.connected$)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.load());
   }
@@ -161,8 +172,10 @@ export class RecruiterApplicationsPage {
     });
   }
 
-  setStatus(application: RecruiterApplication, status: ApplicationStatus): void {
+  setStatus(application: RecruiterApplication, select: HTMLSelectElement): void {
+    const status = select.value as ApplicationStatus;
     if (status === application.status || this.busyId()) {
+      select.value = application.status;
       return;
     }
     this.busyId.set(application.id);
@@ -173,7 +186,8 @@ export class RecruiterApplicationsPage {
       },
       error: () => {
         this.busyId.set(null);
-        this.load(); // Put the menu back to the saved status.
+        // The saved status did not change, so Angular would not update the menu: put it back by hand.
+        select.value = application.status;
       },
     });
   }

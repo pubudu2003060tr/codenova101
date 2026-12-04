@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { Subscription, catchError, of } from 'rxjs';
 import { PublicService } from '../core/api/public.service';
 import { ApiError, Company, EmploymentType, Job } from '../core/models';
 import { EmptyState } from '../shared/empty-state';
@@ -141,6 +141,7 @@ export class JobBrowser {
   readonly loading = signal(false);
   readonly error = signal<ApiError | null>(null);
   private page = 0;
+  private request?: Subscription;
 
   readonly companies = toSignal(this.api.companies().pipe(catchError(() => of<Company[]>([]))), { initialValue: [] });
 
@@ -204,7 +205,9 @@ export class JobBrowser {
     this.error.set(null);
     this.loading.set(true);
     const f = this.filters();
-    this.api
+    // A newer search wins: a page still loading for the old filters must not be added to the new list.
+    this.request?.unsubscribe();
+    this.request = this.api
       .jobs({
         q: f.q,
         companyId: f.companyId,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model } from '@angular/core';
 import { CvService } from '../core/api/cv.service';
 import { liveList } from '../core/live-resource';
 import { Cv } from '../core/models';
@@ -7,8 +7,8 @@ import { CvSummary } from './cv-summary';
 import { CvUploader } from './cv-uploader';
 
 /**
- * Step 1 of a new analysis: upload a CV or pick one (Figma: "1. Your CV"). A CV that is still being read can be
- * picked; the analysis waits for it. A failed CV cannot.
+ * Upload a CV or pick one (Figma: "1. Your CV"). For an analysis, a CV that is still being read can be picked; the
+ * analysis waits for it. With `readyOnly` (applying), only CVs that finished reading can be picked. A failed CV never.
  */
 @Component({
   selector: 'app-cv-picker',
@@ -20,13 +20,13 @@ import { CvUploader } from './cv-uploader';
     @if (cvs.items(); as items) {
       <div class="options" role="radiogroup" aria-label="Your CVs">
         @for (cv of items; track cv.id) {
-          <label class="option" [class.selected]="selectedId() === cv.id" [class.disabled]="cv.status === 'FAILED'">
+          <label class="option" [class.selected]="selectedId() === cv.id" [class.disabled]="!usable(cv)">
             <input
               type="radio"
               name="cv"
               [value]="cv.id"
               [checked]="selectedId() === cv.id"
-              [disabled]="cv.status === 'FAILED'"
+              [disabled]="!usable(cv)"
               (change)="selectedId.set(cv.id)"
             />
             <app-cv-summary [cv]="cv" />
@@ -70,15 +70,27 @@ export class CvPicker {
 
   /** The chosen CV id (two-way bound). */
   readonly selectedId = model<string | null>(null);
+  /**
+   * Only CVs that finished reading can be picked (applying needs a ready CV). Without it, a CV that is still being
+   * read can be picked too, because an analysis waits for it.
+   */
+  readonly readyOnly = input(false);
 
   readonly cvs = liveList('CV', (page) => this.api.list(20, page), (id) => this.api.get(id));
+
+  /** The chosen CV, kept current while it is being read. */
+  readonly selected = computed(() => this.cvs.items()?.find((cv) => cv.id === this.selectedId()) ?? null);
+
+  usable(cv: Cv): boolean {
+    return this.readyOnly() ? cv.status === 'COMPLETED' : cv.status !== 'FAILED';
+  }
 
   constructor() {
     // Pick the newest usable CV when nothing is chosen yet.
     effect(() => {
       const items = this.cvs.items();
       if (items && !this.selectedId()) {
-        const first = items.find((cv) => cv.status !== 'FAILED');
+        const first = items.find((cv) => this.usable(cv));
         if (first) {
           this.selectedId.set(first.id);
         }
