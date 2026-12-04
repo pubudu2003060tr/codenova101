@@ -1,5 +1,6 @@
 package com.codenova.backend.job;
 
+import com.codenova.backend.application.Application;
 import com.codenova.backend.auth.AuthUser;
 import com.codenova.backend.common.TaskStatus;
 import com.codenova.backend.common.Texts;
@@ -60,7 +61,7 @@ public class RecruiterJobService {
 		job.setUpdatedAt(job.getCreatedAt());
 		job = mongo.insert(job);
 		queueRequirements(job);
-		return toResponse(job, company, 0L);
+		return toResponse(job, company, 0L, 0L);
 	}
 
 	public List<JobResponse> list(AuthUser caller) {
@@ -72,13 +73,18 @@ public class RecruiterJobService {
 				.with(Sort.by(Sort.Direction.DESC, "createdAt"));
 		query.fields().exclude("requirements");
 		List<Job> jobs = mongo.find(query, Job.class);
-		Map<String, Long> candidates = candidateCounts(jobs.stream().map(Job::getId).toList());
-		return jobs.stream().map(j -> toResponse(j, company, candidates.getOrDefault(j.getId(), 0L))).toList();
+		List<String> ids = jobs.stream().map(Job::getId).toList();
+		Map<String, Long> candidates = countsByJob(ids, Evaluation.class);
+		Map<String, Long> applications = countsByJob(ids, Application.class);
+		return jobs.stream().map(j -> toResponse(j, company, applications.getOrDefault(j.getId(), 0L),
+				candidates.getOrDefault(j.getId(), 0L))).toList();
 	}
 
 	public JobResponse get(AuthUser caller, String id) {
 		Job job = findOwn(caller, id);
-		return toResponse(job, companyService.findByOwner(caller.id()), candidateCounts(List.of(id)).getOrDefault(id, 0L));
+		return toResponse(job, companyService.findByOwner(caller.id()),
+				countsByJob(List.of(id), Application.class).getOrDefault(id, 0L),
+				countsByJob(List.of(id), Evaluation.class).getOrDefault(id, 0L));
 	}
 
 	/**
@@ -170,22 +176,22 @@ public class RecruiterJobService {
 		}
 	}
 
-	private Map<String, Long> candidateCounts(Collection<String> jobIds) {
+	/** Number of documents per job id in the collection of the given type (evaluations or applications). */
+	private Map<String, Long> countsByJob(Collection<String> jobIds, Class<?> type) {
 		Map<String, Long> counts = new HashMap<>();
 		if (jobIds.isEmpty()) {
 			return counts;
 		}
 		Aggregation aggregation = Aggregation.newAggregation(Aggregation.match(Criteria.where("jobId").in(jobIds)),
 				Aggregation.group("jobId").count().as("count"));
-		for (Document row : mongo.aggregate(aggregation, Evaluation.class, Document.class)) {
+		for (Document row : mongo.aggregate(aggregation, type, Document.class)) {
 			counts.put(row.getString("_id"), ((Number) row.get("count")).longValue());
 		}
 		return counts;
 	}
 
-	// Applications arrive in phase 4; until then the count is 0.
-	private static JobResponse toResponse(Job job, Company company, Long candidateCount) {
-		return JobResponse.from(job, CompanySummary.from(company), 0L, candidateCount);
+	private static JobResponse toResponse(Job job, Company company, Long applicationCount, Long candidateCount) {
+		return JobResponse.from(job, CompanySummary.from(company), applicationCount, candidateCount);
 	}
 
 	private static void apply(Job job, JobRequest r) {
