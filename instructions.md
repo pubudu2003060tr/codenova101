@@ -27,7 +27,7 @@ Read these before starting a task. The scope in [docs/features.md](docs/features
 |---|---|---|
 | 0 | Approve scope and API contract | Done |
 | 1 | Foundation: auth, AI client, queue, Angular shell | Done |
-| 2 | Applicant flow: CV, gap analysis, roadmap | Backend done; frontend in progress |
+| 2 | Applicant flow: CV, gap analysis, roadmap | Done |
 | 3 | Recruiter flow: jobs, multi-CV evaluation, comparison, graph | Backend done; frontend not started |
 | 4 | Recruitment platform: public site, applications | Backend done; frontend not started |
 | 5 | Approved extras: search, email, interview questions, CV suggestions | Backend done; frontend not started |

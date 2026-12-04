@@ -9,8 +9,9 @@ import { Analysis, CreateAnalysisRequest, Page } from '../models';
 export class AnalysisService {
   private readonly http = inject(HttpClient);
 
-  list(size = 50): Observable<Page<Analysis>> {
-    return this.http.get<Page<Analysis>>('/api/analyses', { params: { page: 0, size } });
+  /** One page, newest first. */
+  list(size = 20, page = 0): Observable<Page<Analysis>> {
+    return this.http.get<Page<Analysis>>('/api/analyses', { params: { page, size } });
   }
 
   get(id: string): Observable<Analysis> {

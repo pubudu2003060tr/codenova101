@@ -33,8 +33,9 @@ public class RoadmapController {
 
 	@GetMapping("/roadmaps")
 	public PageResponse<RoadmapResponse> list(@AuthenticationPrincipal AuthUser caller,
-			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-		return roadmapService.list(caller, Math.max(page, 0), Math.clamp(size, 1, 50));
+			@RequestParam(required = false) String analysisId, @RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size) {
+		return roadmapService.list(caller, analysisId, Math.max(page, 0), Math.clamp(size, 1, 50));
 	}
 
 	@GetMapping("/roadmaps/{id}")

@@ -235,7 +235,7 @@ For the side-by-side view: What You Have = `MATCHED`; Partial = `PARTIALLY_MATCH
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/analyses/{id}/roadmaps` | `{ "weeks": 12, "hoursPerWeek": 8 }` (`weeks` 1-52, `hoursPerWeek` optional). Analysis must be completed, else `409 NOT_READY`. `202 Roadmap` |
-| GET | `/roadmaps` | Own roadmaps, newest first, paginated |
+| GET | `/roadmaps` | Own roadmaps, newest first, paginated. Optional `?analysisId=` for the roadmaps of one analysis |
 | GET | `/roadmaps/{id}` | |
 | POST | `/roadmaps/{id}/retry` | `202` |
 
