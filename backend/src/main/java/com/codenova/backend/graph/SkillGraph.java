@@ -12,7 +12,7 @@ public record SkillGraph(String jobId, List<Node> nodes, List<Edge> edges) {
 
 	public enum EdgeType {
 		REQUIRES_SKILL, PREFERS_SKILL, HAS_DEMONSTRATED_SKILL, BELONGS_TO_DOMAIN, HAS_QUALIFICATION,
-		REQUIRES_QUALIFICATION
+		REQUIRES_QUALIFICATION, RELATED_TO
 	}
 
 	/** COVERED: wanted by the job and shown by a candidate. MISSING: wanted, shown by nobody. EXTRA: not wanted. */
@@ -31,8 +31,12 @@ public record SkillGraph(String jobId, List<Node> nodes, List<Edge> edges) {
 			Integer demonstratedBy, String importance, String requirementId) {
 	}
 
-	/** @param strength HAS_* edges: MATCHED or PARTIALLY_MATCHED; null for skills that are not job requirements */
+	/**
+	 * @param strength HAS_* edges: MATCHED or PARTIALLY_MATCHED; null for skills that are not job requirements
+	 * @param reason RELATED_TO edges: why the two skills are related (from the model)
+	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
-	public record Edge(String id, String source, String target, EdgeType type, String evidence, String strength) {
+	public record Edge(String id, String source, String target, EdgeType type, String evidence, String strength,
+			String reason) {
 	}
 }

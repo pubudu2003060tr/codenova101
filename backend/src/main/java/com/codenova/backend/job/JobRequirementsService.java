@@ -10,6 +10,7 @@ import com.codenova.backend.realtime.RealtimeNotifier;
 import com.codenova.backend.realtime.StatusEvent;
 import com.codenova.backend.task.Prerequisites;
 import com.codenova.backend.task.TaskHandler;
+import com.codenova.backend.task.TaskPublisher;
 import com.codenova.backend.task.TaskStateStore;
 import com.codenova.backend.task.TaskStateStore.TaskField;
 import com.codenova.backend.task.TaskType;
@@ -36,6 +37,7 @@ public class JobRequirementsService implements TaskHandler {
 	private final TaskStateStore states;
 	private final RequirementExtractor extractor;
 	private final RealtimeNotifier notifier;
+	private final TaskPublisher publisher;
 
 	@Override
 	public TaskType type() {
@@ -103,6 +105,10 @@ public class JobRequirementsService implements TaskHandler {
 					Job.class).getModifiedCount();
 			if (saved == 1) {
 				notify(job, TaskStatus.COMPLETED, null);
+				// Company jobs get a knowledge graph; its skill relations are built in the background (optional).
+				if (job.getSource() == JobSource.COMPANY) {
+					publisher.tryPublish(TaskType.SKILL_RELATIONS, jobId);
+				}
 			}
 		}
 		catch (LlmException e) {

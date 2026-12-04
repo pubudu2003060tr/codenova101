@@ -9,7 +9,8 @@ export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERNSHI
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
 export type ApplicationStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'SHORTLISTED' | 'REJECTED' | 'ACCEPTED';
 export type ResourceType =
-  | 'CV' | 'JOB_REQUIREMENTS' | 'ANALYSIS' | 'ROADMAP' | 'EVALUATION' | 'COMPARISON' | 'APPLICATION' | 'PING';
+  | 'CV' | 'JOB_REQUIREMENTS' | 'SKILL_RELATIONS' | 'ANALYSIS' | 'ROADMAP' | 'EVALUATION' | 'COMPARISON' | 'APPLICATION'
+  | 'PING';
 
 export interface ApiError {
   code: string;
@@ -362,7 +363,7 @@ export type GraphNodeType = 'JOB' | 'CANDIDATE' | 'SKILL' | 'DOMAIN' | 'QUALIFIC
 export type GraphCoverage = 'COVERED' | 'MISSING' | 'EXTRA';
 export type GraphEdgeType =
   | 'REQUIRES_SKILL' | 'PREFERS_SKILL' | 'REQUIRES_QUALIFICATION' | 'HAS_DEMONSTRATED_SKILL' | 'HAS_QUALIFICATION'
-  | 'BELONGS_TO_DOMAIN';
+  | 'BELONGS_TO_DOMAIN' | 'RELATED_TO';
 
 /** Fields that do not apply to a node are left out. */
 export interface GraphNode {
@@ -385,6 +386,8 @@ export interface GraphEdge {
   type: GraphEdgeType;
   evidence?: string;
   strength?: 'MATCHED' | 'PARTIALLY_MATCHED';
+  /** RELATED_TO edges: why the two skills are related. */
+  reason?: string;
 }
 
 export interface Graph {

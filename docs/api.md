@@ -58,7 +58,7 @@ STOMP over WebSocket at `ws://localhost:8080/ws` (through the Angular proxy: `/w
 { "resourceType": "ANALYSIS", "id": "...", "status": "COMPLETED", "jobId": null, "error": null, "at": "2026-12-04T05:40:00Z" }
 ```
 
-`resourceType`: `CV`, `JOB_REQUIREMENTS`, `ANALYSIS`, `ROADMAP`, `EVALUATION`, `COMPARISON`, `APPLICATION` (status changed by a recruiter), `PING` (development AI test). `jobId` is set for evaluations, comparisons and job requirements.
+`resourceType`: `CV`, `JOB_REQUIREMENTS`, `SKILL_RELATIONS` (related-skill edges of a job's graph were saved; `id` and `jobId` are the job), `ANALYSIS`, `ROADMAP`, `EVALUATION`, `COMPARISON`, `APPLICATION` (status changed by a recruiter), `PING` (development AI test). `jobId` is set for evaluations, comparisons and job requirements.
 
 Events are notifications only and may be missed while disconnected. After connecting or reconnecting, fetch the current page's data once. While disconnected, refresh pending resources every 10 seconds.
 
@@ -434,19 +434,21 @@ A company profile is required first (`409 INVALID_STATE`).
   "edges": [
     { "id": "e1", "source": "job:J1", "target": "skill:spring boot", "type": "REQUIRES_SKILL" },
     { "id": "e2", "source": "cand:E1", "target": "skill:spring boot", "type": "HAS_DEMONSTRATED_SKILL", "evidence": "...", "strength": "MATCHED" },
-    { "id": "e3", "source": "skill:spring boot", "target": "domain:backend development", "type": "BELONGS_TO_DOMAIN" }
+    { "id": "e3", "source": "skill:spring boot", "target": "domain:backend development", "type": "BELONGS_TO_DOMAIN" },
+    { "id": "e4", "source": "skill:java", "target": "skill:spring boot", "type": "RELATED_TO", "reason": "Spring Boot is a Java framework." }
   ]
 }
 ```
 
 Node `type`: `JOB`, `CANDIDATE`, `SKILL`, `DOMAIN`, `QUALIFICATION`. Fields that do not apply to a node are left out. Skill and qualification `coverage`: `COVERED` (the job wants it and at least one candidate shows it), `MISSING` (the job wants it, nobody shows it), `EXTRA` (shown, not wanted). `importance` and `requirementId` are set on nodes that come from a job requirement.
 
-Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_DEMONSTRATED_SKILL`, `HAS_QUALIFICATION`, `BELONGS_TO_DOMAIN`. `strength` (`MATCHED` or `PARTIALLY_MATCHED`) is set on candidate edges to job requirements.
+Edge `type`: `REQUIRES_SKILL`, `PREFERS_SKILL`, `REQUIRES_QUALIFICATION`, `HAS_DEMONSTRATED_SKILL`, `HAS_QUALIFICATION`, `BELONGS_TO_DOMAIN`, `RELATED_TO`. `strength` (`MATCHED` or `PARTIALLY_MATCHED`) is set on candidate edges to job requirements. `reason` is set on `RELATED_TO` edges.
 
 - Experience requirements (such as "2+ years") are not nodes; they are in the evaluation's matches.
 - Other verified CV skills appear as `EXTRA` (at most 12 per candidate), unless they are already part of a demonstrated requirement (for example MySQL inside "SQL databases (MySQL or PostgreSQL)").
 - Skill names are normalised (case, spacing, common aliases such as `springboot`), so one skill is one node.
-- `RELATED_TO` edges are not built (cut from scope). Filtering by skill or domain is done in the frontend.
+- `RELATED_TO` edges link related skills of the job (for example Java and Spring Boot). After the requirements of a company job are extracted, one background model call per job version finds them from the skill names; they are stored on the job. The call is optional: when it fails, the graph has no `RELATED_TO` edges and nothing else changes (no status, no retry). Jobs created before this feature get them the first time their graph is opened. When they are saved, the owner receives a `SKILL_RELATIONS` event and an open graph page reloads.
+- Filtering by skill or domain is done in the frontend.
 
 ### Natural-language search
 

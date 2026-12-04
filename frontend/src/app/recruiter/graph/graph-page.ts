@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { GraphService } from '../../core/api/graph.service';
 import { ApiError, Graph } from '../../core/models';
+import { RealtimeService } from '../../core/realtime.service';
 import { EmptyState } from '../../shared/empty-state';
 import { JobTabs } from '../jobs/job-tabs';
 import { liveJob } from '../jobs/live-job';
@@ -127,6 +130,25 @@ export class GraphPage {
       this.id();
       this.selectedIds();
       untracked(() => this.load());
+    });
+    // Related-skill edges are built in the background after the job's requirements; add them when they arrive.
+    inject(RealtimeService)
+      .on('SKILL_RELATIONS')
+      .pipe(
+        filter((e) => e.jobId === this.id()),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.refresh());
+  }
+
+  /** Loads the graph again without clearing the selection or the filter. */
+  private refresh(): void {
+    if (!this.graph()) {
+      return; // Still loading or failed: the running load or the retry button gets the latest graph.
+    }
+    this.api.get(this.id(), this.selectedIds()).subscribe({
+      next: (graph) => this.graph.set(graph),
+      error: () => undefined, // The graph on screen stays; the error interceptor shows the message.
     });
   }
 

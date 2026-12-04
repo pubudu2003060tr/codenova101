@@ -185,6 +185,10 @@ function graphStyle(): StylesheetJson {
     { selector: 'edge[type = "PREFERS_SKILL"]', style: { 'line-color': line, width: 1.5, 'line-style': 'dashed' } },
     { selector: 'edge[strength = "PARTIALLY_MATCHED"]', style: { 'line-style': 'dashed' } },
     { selector: 'edge[type = "BELONGS_TO_DOMAIN"]', style: { 'line-color': line, 'line-style': 'dotted' } },
+    {
+      selector: 'edge[type = "RELATED_TO"]',
+      style: { 'line-color': muted, width: 1.5, 'line-style': 'dashed', 'line-dash-pattern': [6, 4], opacity: 0.6 },
+    },
     { selector: '.faded', style: { opacity: 0.12 } },
     { selector: 'node.selected', style: { 'border-width': 3, 'border-style': 'solid', 'border-color': accent } },
     { selector: 'node[type = "CANDIDATE"].selected, node[type = "JOB"].selected', style: { 'border-color': accentMid } },

@@ -44,6 +44,14 @@ interface Line {
           <li class="muted">Nothing connected.</li>
         }
       </ul>
+      @if (related().length) {
+        <h3>Related skills</h3>
+        <ul class="related">
+          @for (r of related(); track r.text) {
+            <li><strong>{{ r.text }}</strong>@if (r.evidence) { <span class="muted"> · {{ r.evidence }}</span> }</li>
+          }
+        </ul>
+      }
       @if (n.type === 'CANDIDATE') {
         <a class="btn" [routerLink]="['/recruiter/jobs', graph().jobId, 'candidates', n.id.slice(5)]">View evaluation</a>
       }
@@ -60,6 +68,9 @@ interface Line {
     p { margin: 0; font-size: 14px; }
     ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; max-height: 320px; overflow-y: auto; }
     .btn { width: fit-content; margin-top: 4px; }
+    h3 { margin: 6px 0 0; font-size: 14px; }
+    .related { gap: 6px; font-size: 13px; }
+    .related strong { font-weight: 600; }
   `,
 })
 export class GraphDetails {
@@ -87,6 +98,17 @@ export class GraphDetails {
     return [n.importance ? IMPORTANCE_LABELS[n.importance] : null, domain || null, n.coverage ? COVERAGE_LABELS[n.coverage] : null]
       .filter(Boolean)
       .join(' · ');
+  });
+
+  /** Skills linked to the selected skill by a RELATED_TO edge, with the model's reason. */
+  readonly related = computed<Line[]>(() => {
+    const n = this.node();
+    if (!n || n.type !== 'SKILL') {
+      return [];
+    }
+    return this.graph()
+      .edges.filter((e) => e.type === 'RELATED_TO' && (e.source === n.id || e.target === n.id))
+      .map((e) => ({ text: this.byId().get(e.source === n.id ? e.target : e.source)?.label ?? '', evidence: e.reason }));
   });
 
   readonly lines = computed<Line[]>(() => {
@@ -120,7 +142,7 @@ export class GraphDetails {
         return edges.filter((e) => e.type === 'BELONGS_TO_DOMAIN' && e.target === n.id).map((e) => ({ text: label(e.source) }));
       case 'JOB':
         return edges
-          .filter((e) => e.source === n.id)
+          .filter((e) => e.source === n.id && e.type !== 'RELATED_TO')
           .map((e) => ({ text: `${label(e.target)} (${e.type === 'PREFERS_SKILL' ? 'preferred' : 'required'})` }));
     }
   });
