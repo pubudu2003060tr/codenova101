@@ -74,8 +74,8 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
                       <small class="file"><span class="icon" aria-hidden="true">description</span>{{ a.cv.fileName }}</small>
                     }
                   </td>
-                  <td>{{ a.appliedAt | date: 'd MMM y' }}</td>
-                  <td>
+                  <td data-label="Applied">{{ a.appliedAt | date: 'd MMM y' }}</td>
+                  <td data-label="Coverage">
                     @if (a.coverage !== null) {
                       <strong>{{ a.coverage }}%</strong>
                     } @else if (a.evaluationStatus === 'FAILED') {
@@ -84,7 +84,7 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
                       <span class="muted"><span class="spinner" aria-hidden="true"></span> Evaluating</span>
                     }
                   </td>
-                  <td>
+                  <td data-label="Status">
                     <label class="visually-hidden" [for]="'status-' + a.id">Status of {{ name }}</label>
                     <select #select class="status-select" [id]="'status-' + a.id" [disabled]="busyId() === a.id" (change)="setStatus(a, select)">
                       @if (a.status === 'SUBMITTED') {
@@ -95,7 +95,7 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
                       }
                     </select>
                   </td>
-                  <td>
+                  <td class="eval-cell">
                     @if (a.evaluationId) {
                       <a class="btn" [routerLink]="['/recruiter/jobs', id(), 'candidates', a.evaluationId]">View evaluation</a>
                     }
@@ -133,6 +133,20 @@ const SETTABLE: ApplicationStatus[] = ['UNDER_REVIEW', 'SHORTLISTED', 'REJECTED'
     .status-select { width: auto; min-width: 160px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); font-weight: 600; }
     .spinner { width: 12px; height: 12px; vertical-align: -2px; }
     .note { margin: 0; font-size: 12px; }
+    /* Phones: one card per applicant; each value shows its column name. */
+    @media (max-width: 640px) {
+      .table-card { padding: 0; background: transparent; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { margin-bottom: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--white); }
+      td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      td:first-child { display: block; padding-top: 0; }
+      td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 13px; }
+      tbody tr:last-child td:not(:last-child) { border-bottom: 1px solid var(--line); }
+      tbody tr td:last-child { border-bottom: 0; padding-bottom: 0; }
+      .eval-cell .btn { width: 100%; }
+      .status-select { min-width: 0; }
+    }
   `,
 })
 export class RecruiterApplicationsPage {

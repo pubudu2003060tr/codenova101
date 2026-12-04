@@ -164,6 +164,83 @@
   padding: 32px;
 }
 
+.menu-button,
+.sidebar-backdrop {
+  display: none;
+}
+
+// Tablets and phones: the sidebar becomes a drawer that slides in over the page from the menu button.
+@media (max-width: 1024px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    max-width: 85vw;
+    box-shadow: 0 0 40px rgb(14 15 26 / 0.18);
+    transform: translateX(-100%);
+    visibility: hidden; // Keeps the hidden links out of the tab order.
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  .dashboard.nav-open {
+    .sidebar {
+      transform: none;
+      visibility: visible;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgb(14 15 26 / 0.4);
+    }
+  }
+
+  .menu-button {
+    display: inline-flex;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+
+  .dashboard-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    justify-content: space-between;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dashboard-main {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-header {
+    padding: 8px 16px;
+  }
+
+  .dashboard-main {
+    padding: 16px;
+  }
+
+  .user-identity {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none !important;
+  }
+}
+
 // ---------- User menu (top bar) ----------
 
 .user-menu {
@@ -205,6 +282,7 @@
 
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -376,6 +454,18 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 32px 0 48px;
+}
+
+@media (max-width: 640px) {
+  .public-main {
+    width: calc(100% - 24px);
+    padding: 20px 0 32px;
+  }
+
+  .public-header,
+  .public-footer {
+    width: calc(100% - 24px);
+  }
 }
 
 // ---------- Auth (Figma: Auth / Applicant log in, and the other three) ----------
