@@ -20,6 +20,7 @@ Base URL: `http://localhost:8080/api`. JSON unless stated. Dates are ISO-8601 UT
 | 404 | `NOT_FOUND` (also returned for resources owned by someone else) |
 | 409 | `EMAIL_TAKEN`, `ALREADY_APPLIED`, `DUPLICATE_CV`, `INVALID_STATE`, `NOT_READY` |
 | 500 | `INTERNAL_ERROR` |
+| 503 | `QUEUE_UNAVAILABLE` |
 
 **Asynchronous resources:** CVs, job requirements, analyses, roadmaps, evaluations and comparisons are processed in the background. Creating one returns `202` with the resource. The server then pushes a status event over WebSocket (see Real-time updates); on each event, fetch the resource again with its `GET` endpoint. `GET` stays the source of truth.
 
@@ -117,6 +118,17 @@ Timeline `type`: `EMPLOYMENT_GAP`, `OVERLAPPING_ROLES`, `INVALID_DATES`.
 | PUT | `/me` | `{ name, title, phone, links[] }` | `200 user` |
 
 `user`: `{ id, name, email, role, title, phone, links }`.
+
+## Development tools (dev profile only)
+
+Any logged-in user. Used to demonstrate AI failure handling.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/dev/llm-fault-mode` | `{ "mode": "NONE" }` |
+| PUT | `/dev/llm-fault-mode` | `{ "mode": "FLAKY" }`. Modes: `NONE`, `MALFORMED_JSON`, `TIMEOUT`, `UNAVAILABLE`, `FLAKY` |
+| POST | `/dev/ai-ping` | Sends a small task through the queue and the model. `202`. The result arrives as a `PING` event |
+| GET | `/dev/ai-ping` | Last ping result for the caller |
 
 ## Public
 
