@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { applyServerErrors } from '../core/form-errors';
 import { ApiError, Role } from '../core/models';
 import { AUTH_COPY } from './auth-copy';
+import { safeReturnUrl } from './return-url';
 import { AuthShell } from './auth-shell';
 
 /**
@@ -47,7 +48,7 @@ import { AuthShell } from './auth-shell';
         }
         <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Creating account...' : 'Sign up' }}</button>
       </form>
-      <p class="auth-footer">Already have an account? <a [routerLink]="c.loginUrl">Log in</a></p>
+      <p class="auth-footer">Already have an account? <a [routerLink]="c.loginUrl" queryParamsHandling="preserve">Log in</a></p>
       <hr />
       <p class="auth-footer">{{ c.otherQuestion }}</p>
       <a class="btn btn-block" [routerLink]="c.otherRegisterUrl">{{ c.otherRegisterText }}</a>
@@ -57,6 +58,7 @@ import { AuthShell } from './auth-shell';
 export class Register {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   /** Route data: the account type to create. */
   readonly role = input<Role>('APPLICANT');
@@ -81,8 +83,13 @@ export class Register {
     }
     this.submitting.set(true);
     this.auth.register({ ...this.form.getRawValue(), role: this.role() }).subscribe({
-      // A new recruiter starts by adding the company profile.
-      next: () => void this.router.navigateByUrl(this.role() === 'RECRUITER' ? '/recruiter/company' : this.auth.homeUrl()),
+      // A new recruiter starts by adding the company profile; an applicant returns to the job they came from.
+      next: () =>
+        void this.router.navigateByUrl(
+          this.role() === 'RECRUITER'
+            ? '/recruiter/company'
+            : safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'), this.auth.homeUrl()),
+        ),
       error: (error: ApiError) => {
         this.submitting.set(false);
         if (error.code === 'EMAIL_TAKEN') {

@@ -25,6 +25,13 @@ export class AuthService {
     return this.http.post<AuthResponse>('/api/auth/login', data).pipe(tap((r) => this.store(r)));
   }
 
+  /** Loads the current profile (it may have been changed on another device) and stores it. */
+  refreshProfile(): Observable<User> {
+    return this.http
+      .get<User>('/api/me', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .pipe(tap((user) => this.setUser(user)));
+  }
+
   updateProfile(data: { name: string; title: string | null; phone: string | null; links: string[] }): Observable<User> {
     // The profile form shows the error itself.
     return this.http

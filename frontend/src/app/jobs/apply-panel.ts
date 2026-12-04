@@ -33,12 +33,16 @@ import { ApplyDialog } from './apply-dialog';
             </div>
           </div>
           <a class="btn btn-block" routerLink="/applicant/applications">My applications</a>
+        } @else if (closed()) {
+          <p class="closed" role="status"><span class="icon" aria-hidden="true">block</span>This job no longer accepts applications.</p>
         } @else {
           <button type="button" class="btn-primary btn-block" (click)="dialogOpen.set(true)" [disabled]="checking()">Apply for this job</button>
         }
-        <a class="btn btn-block" routerLink="/applicant/analyses/new" [queryParams]="{ jobId: j.id }">Analyse my CV</a>
-        <p class="note">Analysing never sends your CV to the company.</p>
-        <app-apply-dialog [job]="j" [open]="dialogOpen()" (applied)="onApplied($event)" (closed)="dialogOpen.set(false)" />
+        @if (!closed()) {
+          <a class="btn btn-block" routerLink="/applicant/analyses/new" [queryParams]="{ jobId: j.id }">Analyse my CV</a>
+          <p class="note">Analysing never sends your CV to the company.</p>
+        }
+        <app-apply-dialog [job]="j" [open]="dialogOpen()" (applied)="onApplied($event)" (closed)="dialogOpen.set(false)" (jobUnavailable)="closed.set(true)" />
       }
       @case ('RECRUITER') {
         <p class="note">You are signed in as a recruiter. Applicants apply and analyse their CV from this page.</p>
@@ -46,7 +50,7 @@ import { ApplyDialog } from './apply-dialog';
       }
       @default {
         <a class="btn btn-primary btn-block" routerLink="/applicant/login" [queryParams]="{ returnUrl: '/jobs/' + j.id }">Log in to apply</a>
-        <a class="btn btn-block" routerLink="/applicant/register">Create a free account</a>
+        <a class="btn btn-block" routerLink="/applicant/register" [queryParams]="{ returnUrl: '/jobs/' + j.id }">Create a free account</a>
         <p class="note">Sign in to apply, or to check your CV against this job and get a learning plan for what is missing. Analysing never sends your CV to the company.</p>
       }
     }
@@ -60,6 +64,7 @@ import { ApplyDialog } from './apply-dialog';
     .applied > .icon { color: var(--accent); font-size: 26px; }
     .applied div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .applied strong { font-size: 14px; }
+    .closed { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px; border-radius: 14px; background: var(--canvas); font-size: 14px; font-weight: 500; }
   `,
 })
 export class ApplyPanel {
@@ -73,11 +78,14 @@ export class ApplyPanel {
   readonly application = signal<Application | null>(null);
   readonly checking = signal(false);
   readonly dialogOpen = signal(false);
+  /** Set when applying failed because the job was closed after this page loaded. */
+  readonly closed = signal(false);
 
   constructor() {
     // An applicant may already have applied: look it up once per job.
     effect(() => {
       const jobId = this.job().id;
+      untracked(() => this.closed.set(false));
       if (this.role() === 'APPLICANT') {
         untracked(() => this.loadApplication(jobId));
       }

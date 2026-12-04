@@ -5,6 +5,7 @@ import { AuthService } from '../core/auth.service';
 import { applyServerErrors } from '../core/form-errors';
 import { ApiError, Role } from '../core/models';
 import { AUTH_COPY } from './auth-copy';
+import { safeReturnUrl } from './return-url';
 import { AuthShell } from './auth-shell';
 
 /**
@@ -41,7 +42,7 @@ import { AuthShell } from './auth-shell';
         }
         <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Logging in...' : 'Log in' }}</button>
       </form>
-      <p class="auth-footer">New here? <a [routerLink]="c.registerUrl">{{ c.createLinkText }}</a></p>
+      <p class="auth-footer">New here? <a [routerLink]="c.registerUrl" queryParamsHandling="preserve">{{ c.createLinkText }}</a></p>
       <hr />
       <p class="auth-footer">{{ c.otherQuestion }}</p>
       <a class="btn btn-block" [routerLink]="c.otherLoginUrl" queryParamsHandling="preserve">{{ c.otherLoginText }}</a>
@@ -87,9 +88,6 @@ export class Login {
 
   /** Returns to the page the user wanted: inside their own workspace, or a public job or company page. */
   private destination(): string {
-    const home = this.auth.homeUrl();
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    const allowed = [home, '/jobs/', '/companies/'];
-    return returnUrl && !returnUrl.startsWith('//') && allowed.some((prefix) => returnUrl.startsWith(prefix)) ? returnUrl : home;
+    return safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'), this.auth.homeUrl());
   }
 }

@@ -379,6 +379,7 @@ A company profile is required first (`409 INVALID_STATE`).
 }
 ```
 
+- `applicant` is `null` only when the applicant's account no longer exists. `cv.fileName`, `evaluationId`, `evaluationStatus` and `coverage` can be `null`.
 - Status can move freely between `UNDER_REVIEW`, `SHORTLISTED`, `REJECTED` and `ACCEPTED`. Setting `SUBMITTED` again returns `400`; an unknown status returns `400`.
 - Each application's evaluation appears in `/recruiter/jobs/{id}/evaluations` with `source: "APPLICATION"`. Open it for the full result and `/recruiter/evaluations/{id}/cv` for the CV. It cannot be deleted.
 - A new application sends an `APPLICATION` event to the recruiter.

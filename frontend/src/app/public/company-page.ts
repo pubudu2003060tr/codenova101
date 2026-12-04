@@ -14,9 +14,16 @@ import { EmptyState } from '../shared/empty-state';
   template: `
     <a class="back" routerLink="/companies"><span class="icon" aria-hidden="true">arrow_back</span>All companies</a>
     @if (error(); as e) {
-      <app-empty-state icon="apartment" title="Company not found" [message]="e.message">
-        <a class="btn btn-primary" routerLink="/companies">All companies</a>
-      </app-empty-state>
+      @if (e.code === 'NOT_FOUND') {
+        <app-empty-state icon="apartment" title="Company not found" [message]="e.message">
+          <a class="btn btn-primary" routerLink="/companies">All companies</a>
+        </app-empty-state>
+      } @else {
+        <div class="status status-failed" role="alert">
+          <div class="status-text"><strong>Could not load the company</strong><span>{{ e.message }}</span></div>
+          <button type="button" class="btn-primary" (click)="load(id())">Try again</button>
+        </div>
+      }
     } @else if (details(); as d) {
       @let c = d.company;
       <section class="profile">
@@ -79,14 +86,16 @@ export class CompanyPage {
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => {
-        this.details.set(null);
-        this.error.set(null);
-        this.api.company(id).subscribe({
-          next: (details) => this.details.set(details),
-          error: (error: ApiError) => this.error.set(error),
-        });
-      });
+      untracked(() => this.load(id));
+    });
+  }
+
+  load(id: string): void {
+    this.details.set(null);
+    this.error.set(null);
+    this.api.company(id).subscribe({
+      next: (details) => this.details.set(details),
+      error: (error: ApiError) => this.error.set(error),
     });
   }
 
