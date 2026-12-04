@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -87,9 +88,14 @@ public class CandidateSearchService {
 				.collect(Collectors.toMap(Cv::getId, Function.identity()));
 
 		List<SearchResult> results = new ArrayList<>();
-		for (Evaluation evaluation : evaluations) {
+		Set<String> seenFiles = new HashSet<>();
+		for (Evaluation evaluation : applicationsFirst(evaluations)) {
 			Cv cv = cvs.get(evaluation.getCvId());
 			if (cv == null) {
+				continue;
+			}
+			// The same CV file applied and also uploaded directly is one person: list them once, as the application.
+			if (cv.getContentHash() != null && !seenFiles.add(cv.getContentHash())) {
 				continue;
 			}
 			List<String> matchedOn = matchedOn(used, evaluation, cv);
@@ -201,6 +207,12 @@ public class CandidateSearchService {
 			}
 		}
 		return words;
+	}
+
+	static List<Evaluation> applicationsFirst(List<Evaluation> evaluations) {
+		return evaluations.stream()
+				.sorted(Comparator.comparing((Evaluation e) -> e.getSource() == Evaluation.Source.APPLICATION ? 0 : 1))
+				.toList();
 	}
 
 	private static String formatYears(double years) {
