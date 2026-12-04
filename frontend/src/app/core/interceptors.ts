@@ -1,12 +1,13 @@
-import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Observable, catchError, from, map, of, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 import { ApiError } from './models';
 import { NotificationService } from './notification.service';
+import { SKIP_ERROR_TOAST } from './http-context';
 
-/** Set to true on a request whose errors the calling page shows itself. */
-export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
+/** Kept here too so existing imports keep working. */
+export { SKIP_ERROR_TOAST };
 
 /** Adds the bearer token to API requests. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

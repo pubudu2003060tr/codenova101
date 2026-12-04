@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { DevTools } from '../shared/dev-tools';
-import { PlaceholderPage } from '../shared/placeholder-page';
 
 /** Recruiter workspace pages, loaded on first visit. Route and query parameters bind to component inputs. */
 export const recruiterRoutes: Routes = [
@@ -34,8 +33,11 @@ export const recruiterRoutes: Routes = [
     loadComponent: () => import('./graph/graph-page').then((m) => m.GraphPage),
     title: 'Skill knowledge graph',
   },
-  // Phase 4: applications are not built in the backend yet.
-  { path: 'jobs/:id/applications', component: PlaceholderPage, data: { title: 'Applications' } },
-  { path: 'settings', component: PlaceholderPage, data: { title: 'Settings' } },
+  {
+    path: 'jobs/:id/applications',
+    loadComponent: () => import('./applications/applications-page').then((m) => m.RecruiterApplicationsPage),
+    title: 'Applications',
+  },
+  { path: 'settings', loadComponent: () => import('../account/profile-page').then((m) => m.ProfilePage), title: 'Profile' },
   { path: 'dev-tools', component: DevTools },
 ];

@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { DevTools } from '../shared/dev-tools';
-import { PlaceholderPage } from '../shared/placeholder-page';
 
 /** Applicant workspace pages, loaded on first visit. Route parameters bind to component inputs. */
 export const applicantRoutes: Routes = [
@@ -23,9 +22,18 @@ export const applicantRoutes: Routes = [
     loadComponent: () => import('./roadmaps/roadmap-page').then((m) => m.RoadmapPage),
     title: 'Learning roadmap',
   },
-  // Later phases.
-  { path: 'jobs', component: PlaceholderPage, data: { title: 'Find Jobs' } },
-  { path: 'applications', component: PlaceholderPage, data: { title: 'My Applications' } },
-  { path: 'profile', component: PlaceholderPage, data: { title: 'Profile' } },
+  { path: 'jobs', loadComponent: () => import('./jobs/find-jobs-page').then((m) => m.FindJobsPage), title: 'Find jobs' },
+  {
+    path: 'jobs/:id',
+    loadComponent: () => import('../jobs/job-page').then((m) => m.PublicJobPage),
+    data: { backLink: '/applicant/jobs' },
+    title: 'Job details',
+  },
+  {
+    path: 'applications',
+    loadComponent: () => import('./applications/applications-page').then((m) => m.ApplicationsPage),
+    title: 'My applications',
+  },
+  { path: 'profile', loadComponent: () => import('../account/profile-page').then((m) => m.ProfilePage), title: 'Profile' },
   { path: 'dev-tools', component: DevTools },
 ];

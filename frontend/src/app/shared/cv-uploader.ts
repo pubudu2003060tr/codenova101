@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
-import { CvService } from '../../core/api/cv.service';
-import { ApiError, Cv } from '../../core/models';
-import { FileUpload } from '../../shared/file-upload';
+import { CvService } from '../core/api/cv.service';
+import { ApiError, Cv } from '../core/models';
+import { FileUpload } from './file-upload';
 
 /**
  * Uploads a CV and reports the result. Upload errors are shown under the drop zone. Uploading a file that already

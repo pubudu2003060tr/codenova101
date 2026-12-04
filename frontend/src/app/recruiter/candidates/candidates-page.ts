@@ -12,6 +12,7 @@ import { JobTabs } from '../jobs/job-tabs';
 import { liveJob } from '../jobs/live-job';
 import { candidateName, isComparable } from '../recruiter-labels';
 import { CandidateCard } from './candidate-card';
+import { CandidateSearch } from './candidate-search';
 import { CandidateUploader } from './candidate-uploader';
 
 const MIN_COMPARE = 2;
@@ -23,7 +24,7 @@ const MAX_COMPARE = 5;
  */
 @Component({
   selector: 'app-candidates-page',
-  imports: [RouterLink, JobTabs, StatCard, CandidateCard, CandidateUploader, TaskStatusChip, EmptyState, ConfirmDialog],
+  imports: [RouterLink, JobTabs, StatCard, CandidateCard, CandidateUploader, CandidateSearch, TaskStatusChip, EmptyState, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let j = job.value();
@@ -79,6 +80,7 @@ const MAX_COMPARE = 5;
       </div>
 
       @if (completed().length) {
+        <app-candidate-search [jobId]="id()" />
         <div class="selection-bar">
           <span class="muted">Select {{ minCompare }} to {{ maxCompare }} up-to-date candidates to compare them or view them in the graph.</span>
           @if (selected().length) {

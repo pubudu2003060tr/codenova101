@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { AnalysisService } from '../../core/api/analysis.service';
 import { applyServerErrors } from '../../core/form-errors';
 import { ApiError, CreateAnalysisRequest } from '../../core/models';
-import { CvPicker } from './cv-picker';
+import { CvPicker } from '../../shared/cv-picker';
 import { JobPicker } from './job-picker';
 
 type TargetMode = 'custom' | 'published';
@@ -108,6 +108,7 @@ export class NewAnalysisPage {
   readonly jobId = input<string | undefined>();
 
   readonly mode = signal<TargetMode>('published');
+  /** The published job to analyse against; starts from `?jobId=`. */
   readonly selectedJobId = signal<string | null>(null);
   readonly selectedCvId = signal<string | null>(null);
   readonly submitting = signal(false);

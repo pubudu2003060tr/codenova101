@@ -254,8 +254,46 @@ export interface Application {
   status: ApplicationStatus;
   appliedAt: string;
   updatedAt: string;
-  job: { id: string; title: string; companyName: string; status: JobStatus };
-  cv: { id: string; fileName: string };
+  job: { id: string; title: string; companyName: string | null; status: JobStatus };
+  cv: { id: string; fileName: string | null };
+}
+
+/** One application as the recruiter sees it. */
+export interface RecruiterApplication {
+  id: string;
+  status: ApplicationStatus;
+  appliedAt: string;
+  updatedAt: string;
+  applicant: { id: string; name: string; email: string; title: string | null; phone: string | null; links: string[] };
+  cv: { id: string; fileName: string | null };
+  evaluationId: string | null;
+  evaluationStatus: TaskStatus | null;
+  coverage: number | null;
+}
+
+/** Query of GET /public/jobs. Empty values are left out. */
+export interface JobSearch {
+  q?: string;
+  companyId?: string;
+  category?: string;
+  location?: string;
+  employmentType?: EmploymentType;
+  page?: number;
+  size?: number;
+}
+
+/** GET /public/companies/{id}. */
+export interface CompanyDetails {
+  company: Company;
+  jobs: Job[];
+}
+
+/** POST /recruiter/jobs/{id}/search. */
+export interface CandidateSearchResponse {
+  query: string;
+  filters: { skills: string[]; domains: string[]; keywords: string[]; minExperienceYears: number | null } | null;
+  keywordFallback: boolean;
+  results: { evaluationId: string; name: string; coverage: number | null; matchedOn: string[] }[];
 }
 
 export interface Evaluation extends AsyncResource {

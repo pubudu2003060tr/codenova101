@@ -43,6 +43,9 @@ type JobSection = 'applications' | 'candidates' | 'comparison' | 'graph';
           <a class="nav-item" routerLink="/recruiter/company" routerLinkActive="active">
             <span class="icon" aria-hidden="true">apartment</span>Company
           </a>
+          <a class="nav-item" routerLink="/recruiter/settings" routerLinkActive="active">
+            <span class="icon" aria-hidden="true">person</span>Profile
+          </a>
           <button type="button" class="nav-item" (click)="auth.logout()">
             <span class="icon" aria-hidden="true">logout</span>Log out
           </button>

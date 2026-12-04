@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Cv } from '../../core/models';
 import { FlagList } from '../../shared/flag-list';
 import { CvProfile } from '../../shared/cv-profile';
-import { CvSummary } from './cv-summary';
+import { CvSummary } from '../../shared/cv-summary';
 
 /** One CV on the My CVs page: summary, actions and, when completed, the extracted profile. */
 @Component({

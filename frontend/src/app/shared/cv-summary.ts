@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Cv } from '../../core/models';
-import { Chip, TaskStatusChip } from '../../shared/chip';
+import { Cv } from '../core/models';
+import { Chip, TaskStatusChip } from './chip';
 
 /** File name, one line of status text and a chip (Figma: CV row on "New gap analysis"). */
 @Component({
