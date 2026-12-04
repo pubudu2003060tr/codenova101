@@ -39,13 +39,20 @@ All routes are in `app.routes.ts`.
 
 ## Current state
 
-Phase 1 is built with plain HTML and **no styling**. Elements carry class names (`dashboard`, `sidebar`, `field`, `field-error`, `status-failed`, `toast`, ...) as hooks for CSS. Components use inline templates; add `styles` or a `styleUrl` to a component, or global rules in `src/styles.scss`.
+Phases 1, 2 and 3 are built and styled after the Figma file "codenova101 - Recruitment Platform UI".
 
-- Built: `core/` (models, auth, interceptors, guards, realtime, `watchResource`), three layouts, home, login, register, `status-view`, toasts.
-- Every other route shows `PlaceholderPage`. Replace `component` in `app.routes.ts` when the real page exists.
+- **Styles:** design tokens in `src/styles/_tokens.scss`, element defaults in `_base.scss`, the shell (sidebar, top bar, auth card, status view, toasts) in `_shell.scss`. Feature components keep their own styles in the component (`styles`), using the tokens. Icons are Material Symbols Outlined: `<span class="icon">name</span>`.
+- **Components:** standalone, `OnPush`, signal inputs and outputs, inline templates. Pages compose small presentational components; data access stays in the page.
+- **Core:** API services in `core/api/` (applicant: `CvService`, `AnalysisService`, `RoadmapService`; recruiter: `CompanyService`, `RecruiterJobService`, `EvaluationService`, `ComparisonService`, `GraphService`). `liveResource()` follows one background resource on a detail page and `liveList()` follows the running items of a list (paged or plain array; `lazy` waits for route inputs; `statusOf` reads a job's `requirementsStatus`); both build on `watchResource`. `openFileInNewTab()` opens a CV that needs the bearer token.
+- **Applicant (phase 2):** `applicant/` holds overview, My CVs, new analysis, analysis result, analyses history, roadmap and roadmaps history. Its routes are in `applicant/applicant.routes.ts` and are lazy-loaded.
+- **Recruiter (phase 3):** `recruiter/` holds the dashboard, company profile, jobs (list, new/edit, details with requirements and publish/close), candidates (upload 1-10 CVs, follow each evaluation, select 2-5 to compare), the evaluation page, the comparison matrix and the knowledge graph. Routes are in `recruiter/recruiter.routes.ts` and are lazy-loaded. `/recruiter/jobs/:id/candidates/:evaluationId` shows one evaluation; the comparison page takes `?c=<comparisonId>` and the graph `?ids=<evaluationIds>`.
+- **Knowledge graph:** Cytoscape is loaded on first use (`import('cytoscape')`), so it is a separate chunk. Layout is `cose`; colours are read from the design tokens. Filtering by skill or domain fades nodes outside the chosen node's neighbourhood.
+- **Shared:** `chip` (`app-chip`, `app-match-chip`, `app-task-status-chip`), `coverage-badge`, `progress-bar`, `file-upload`, `flag-list`, `empty-state`, `confirm-dialog`, `list-row`, `status-view`, `stat-card`, `tag-input` (a `string[]` form control), and the match views used by both roles: `requirement-card`, `match-column`, `score-cards`, `insight-list`, `cv-profile`.
+- **New analysis:** the "Published job" option uses the `jobId` query parameter (for example from a job page in phase 4); the job list does not exist yet, so the default is "Paste description".
+- **Recruiter sidebar:** the per-job items open `/recruiter/jobs?pick=<applications|candidates|comparison|graph>`; the jobs page reads `pick` to act as the job picker.
+- Every other route shows `PlaceholderPage` (public jobs, applications and settings: phase 4).
 - `/applicant/dev-tools` and `/recruiter/dev-tools` open the AI connection test with the failure simulator (dev profile only).
-- Routes are loaded eagerly for now.
-- The Phase 2 backend (CVs, analyses, roadmaps) and the Phase 3 backend (company, jobs, candidates, comparison, graph) are ready; see the Applicant and Recruiter sections of `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages must show the `PENDING` and `PROCESSING` states.
+- The Phase 2 backend (CVs, analyses, roadmaps) and the Phase 3 backend (company, jobs, candidates, comparison, graph) are ready; see the Applicant and Recruiter sections of `docs/api.md`. Use the synthetic files in `samples/` to test the pages. The model takes about 10-60 seconds per step, so pages show the `PENDING` and `PROCESSING` states.
 
 ## 3. Routes
 
@@ -64,9 +71,9 @@ Phase 1 is built with plain HTML and **no styling**. Elements carry class names 
 | `/applicant/profile` | Profile | Applicant |
 | `/recruiter` | Overview | Recruiter |
 | `/recruiter/company` | Company Profile | Recruiter |
-| `/recruiter/jobs`, `/recruiter/jobs/new`, `/recruiter/jobs/:id` | Job Vacancies | Recruiter |
+| `/recruiter/jobs`, `/recruiter/jobs/new`, `/recruiter/jobs/:id`, `/recruiter/jobs/:id/edit` | Job Vacancies | Recruiter |
 | `/recruiter/jobs/:id/applications` | Applications | Recruiter |
-| `/recruiter/jobs/:id/candidates` | Candidate Evaluation | Recruiter |
+| `/recruiter/jobs/:id/candidates`, `/recruiter/jobs/:id/candidates/:evaluationId` | Candidate Evaluation | Recruiter |
 | `/recruiter/jobs/:id/comparison` | Candidate Comparison | Recruiter |
 | `/recruiter/jobs/:id/graph` | Skill Knowledge Graph | Recruiter |
 
@@ -99,12 +106,14 @@ After login, `APPLICANT` goes to `/applicant` and `RECRUITER` to `/recruiter`.
 
 **Colours**
 
-| State | Colour |
+Match chips follow the Figma `Chip/*` components:
+
+| State | Chip |
 |---|---|
-| `MATCHED`, graph `COVERED` | Green |
-| `PARTIALLY_MATCHED` | Amber |
-| `NOT_DEMONSTRATED`, graph `MISSING` | Red |
-| `UNVERIFIABLE`, graph `EXTRA` | Grey |
+| `MATCHED`, graph `COVERED` | Solid accent (blue) |
+| `PARTIALLY_MATCHED` | Soft accent |
+| `NOT_DEMONSTRATED`, graph `MISSING` | Muted grey |
+| `UNVERIFIABLE`, graph `EXTRA` | Outline |
 
 Always show the label with the colour.
 
