@@ -220,6 +220,23 @@ export interface RoadmapMilestone {
   checkpoint: string | null;
   /** Study hours the milestone needs; checked by the backend to fit the hours per week. Missing on older roadmaps. */
   estimatedHours?: number | null;
+  /** What the stage achieves. Missing on older roadmaps. */
+  summary?: string | null;
+  /** The detailed plan of the stage. Missing on older roadmaps, which only have `topics`. */
+  skills?: RoadmapSkill[] | null;
+}
+
+/** CORE skills close a gap; OPTIONAL ones are useful extras or alternatives. */
+export type RoadmapSkillKind = 'CORE' | 'OPTIONAL';
+
+export interface RoadmapSkill {
+  name: string;
+  why: string | null;
+  kind: RoadmapSkillKind;
+  /** Concrete things to learn, in order. */
+  subtopics: string[];
+  /** One hands-on task that proves the skill. */
+  practice: string | null;
 }
 
 export interface RoadmapProject {

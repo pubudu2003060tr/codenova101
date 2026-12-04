@@ -268,7 +268,7 @@ test('3. Applicant: sign up from the job, profile, CV, gap analysis, roadmap, ap
   await type(page.locator('#roadmap-hours'), '8');
   await page.getByRole('button', { name: 'Generate 4-week roadmap' }).click();
   await say(page, 'The AI is building the roadmap...', 2000);
-  await expect(page.locator('section[aria-label="Milestones"]')).toBeVisible({ timeout: AI_WAIT });
+  await expect(page.locator('[aria-label="Milestones"]')).toBeVisible({ timeout: AI_WAIT });
   await say(page, 'Done: weekly milestones, exercises, checkpoints and portfolio projects.', 2500);
   await look(page, 8);
 
